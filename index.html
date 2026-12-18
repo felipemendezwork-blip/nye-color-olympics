@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NYE Color Olympics</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="A phone-friendly guide to a four-team New Year's Eve relay party, with the course, every station's rules, the prep timeline, the budget and swap ideas. Readers switch between six tabs, see each team's roster and mock station assignments, tap a station on the course timeline and filter by drink, spicy, food, physical or task. Dark graphite panels like a video editor, with a coloured track per team. Also called a beer olympics or color war run sheet.">
+<meta name="claude:search" content="A phone-friendly guide to a four-team New Year's Eve relay party, with the course, every station's rules, the prep timeline, the budget and swap ideas. Readers switch between seven tabs, including a sketch map of the course, see each team's roster and mock station assignments, tap a station on the course timeline and filter by drink, spicy, food, physical or task. Dark graphite panels like a video editor, with a coloured track per team. Also called a beer olympics or color war run sheet.">
 <style>
 :root{color-scheme:dark;--bg:#0f0f10;--pane:#151516;--head:#19191b;--raised:#232325;--raised-2:#2b2b2e;--line:rgba(237,237,237,.08);--line-2:rgba(237,237,237,.14);--ink:#ededed;--ink-2:#a1a1a6;--ink-3:#8c8c92;
 --red:#e5484d;--blue:#3e7bfa;--green:#30a46c;--yellow:#f5c84c;--purple:#8e6cf0;
@@ -29,7 +29,7 @@ nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:4px;ov
 nav a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 8px;font-weight:500;text-decoration:none;color:var(--ink-3);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s var(--ease)}
 nav a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
 @media(min-width:760px){nav a{padding:0 12px}}
-@media(max-width:420px){nav{gap:0}nav a{padding:0 6px;font-size:14px}}
+@media(max-width:420px){nav{gap:0}nav a{padding:0 5px;font-size:13px}}
 
 .page{display:grid;gap:8px}
 .intro{padding:20px 8px 16px}
@@ -95,6 +95,12 @@ nav a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
 @media(min-width:760px){.asg li{grid-template-columns:40px 280px minmax(0,1fr)}.asg .who{grid-column:3}}
 .people{columns:2 300px;column-gap:0}.people li{display:flex;justify-content:space-between;align-items:center;gap:12px;break-inside:avoid;border-top:1px solid var(--line)}
 .people small,.who small{color:var(--ink-3)}.legs{display:flex;gap:4px}
+.mapwrap{background:#0b0b0c;padding:8px}
+#mapSvg{display:block;width:100%;max-width:640px;margin:0 auto;height:auto;font-family:var(--font)}
+#mapSvg .lbl{fill:#fff;font-size:13px;font-weight:500;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3px}
+#mapSvg .sub{fill:rgba(255,255,255,.8);font-size:12px;font-weight:400}
+#mapSvg .mk text{fill:#fff;font:500 12px var(--mono)}
+#mapSvg a:focus-visible rect{stroke:#fff;stroke-width:2}
 .filters{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0}
 .f{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--raised);font-weight:500;color:var(--k,var(--ink));transition:background-color .15s var(--ease)}
 .f small{font:400 12px/1 var(--mono);color:var(--ink-2)}
@@ -152,7 +158,7 @@ footer a{color:var(--ink)}
 <div class="app">
 <h1>NYE Color Olympics</h1>
 <nav aria-label="Pages">
-  <a href="#overview" aria-current="page">Overview</a><a href="#teams">Teams</a><a href="#stations">Stations</a><a href="#prep">Prep</a><a href="#budget">Budget</a><a href="#swaps">Swaps</a>
+  <a href="#overview" aria-current="page">Overview</a><a href="#teams">Teams</a><a href="#stations">Stations</a><a href="#prep">Prep</a><a href="#budget">Budget</a><a href="#swaps">Swaps</a><a href="#map">Map</a>
 </nav>
 <main>
 
@@ -249,6 +255,14 @@ footer a{color:var(--ink)}
     <div class="swaps" id="swapList"></div>
   </section>
   <p class="lede">Backups if a station doesn't land, plus a few very British additions.</p>
+</div>
+
+<div class="page" id="map">
+  <section class="pane">
+    <div class="ph"><h2>The course on the estate</h2><span>Mock-up, not to scale</span></div>
+    <div class="mapwrap"><svg id="mapSvg" viewBox="0 0 400 600" role="img" aria-label="Map of the course: start on the terrace, kitchen, out across the back field, back to the terrace and dining room, round the front lawn, the pool, then the finish by the barbecue lawn"></svg></div>
+  </section>
+  <p class="lede">Tap a number for its rules. The kitchen and ballroom are there if we need to move anything indoors.</p>
 </div>
 </main>
 <footer>
@@ -353,6 +367,27 @@ $('teamPick').innerHTML=teams.map(([n,c])=>`<button class="f tp" data-t="${n}" s
 $('teamPick').addEventListener('click',e=>{const b=e.target.closest('.tp');if(b)showTeam(b.dataset.t)});
 showTeam(teams[0][0]);
 
+// Map: a top-down sketch, north up. Station spots follow each station's place in its notes.
+const POS={1:[205,236],2:[150,292],3:[176,312],4:[110,150],5:[200,96],6:[292,150],7:[292,236],8:[308,318],9:[190,452],10:[248,418],11:[262,486],12:[74,412],13:[46,282],14:[98,282],15:[72,334]};
+const kc=s=>`var(--${s.kinds.find(k=>k!=='task')||'task'})`;
+const trees=[[18,22,26],[60,12,20],[340,16,24],[382,40,22],[16,200,18],[388,190,20],[150,8,16],[262,10,18]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#24502c"/><circle cx="${x-r/3}" cy="${y-r/3}" r="${r*.55}" fill="#2f6538"/>`).join('');
+const stripes=[0,1,2,3,4,5,6,7].map(i=>`<rect x="0" y="${i*29}" width="400" height="14.5" fill="#478a4e"/>`).join('');
+const route=S.map(s=>POS[s[0]].join(',')).join(' ');
+$('mapSvg').innerHTML=`
+<rect width="400" height="600" fill="#0b0b0c"/>
+<rect x="0" y="0" width="400" height="230" fill="#3f7f46"/>${stripes}${trees}
+<text class="lbl" x="200" y="46" text-anchor="middle">The field</text><text class="lbl sub" x="200" y="62" text-anchor="middle">the big back lawn</text>
+<rect x="104" y="226" width="236" height="22" fill="#9c927e"/><text class="lbl sub" x="120" y="242">Terrace</text>
+<rect x="110" y="248" width="230" height="104" rx="2" fill="#7c7465"/><rect x="118" y="256" width="214" height="88" fill="#8a8170"/>
+<text class="lbl" x="225" y="296" text-anchor="middle">House</text><text class="lbl sub" x="150" y="276" text-anchor="middle">Kitchen</text><text class="lbl sub" x="308" y="296" text-anchor="middle">Dining</text>
+<rect x="18" y="256" width="92" height="96" rx="6" fill="#3a7442"/><text class="lbl sub" x="64" y="372" text-anchor="middle">BBQ lawn</text>
+<rect x="30" y="384" width="80" height="62" rx="4" fill="#9c927e"/><rect x="40" y="394" width="60" height="38" rx="3" fill="#3d8fb8"/><text class="lbl sub" x="70" y="466" text-anchor="middle">Pool</text>
+<path d="M225 352 V372" stroke="#8c826f" stroke-width="22"/><circle cx="225" cy="452" r="92" fill="#8c826f"/><circle cx="225" cy="452" r="70" fill="#3f7f46"/>
+<text class="lbl sub" x="225" y="560" text-anchor="middle">Front lawn and drive</text>
+<polyline points="${route}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 5" stroke-linejoin="round" opacity=".85"/>
+<g transform="translate(60,318)"><rect width="24" height="10" fill="#fff"/><path d="M0 0h6v5H0zM12 0h6v5h-6zM6 5h6v5H6zM18 5h6v5h-6z" fill="#121214"/><text class="lbl sub" x="32" y="9">Finish</text></g>
+${S.map(s=>{const[x,y]=POS[s[0]];return `<a href="#s${s[0]}" class="mk" aria-label="Station ${s[0]}, ${esc(s[1])}"><circle cx="${x}" cy="${y}" r="18" fill="transparent"/><rect x="${x-13}" y="${y-11}" width="26" height="22" rx="5" fill="#000" stroke="${kc(s)}" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle">${s[0]}</text><title>${esc(s[1])}</title></a>`}).join('')}`;
+
 const pages=[...document.querySelectorAll('.page')];
 const open=hash=>{
   const st=/^#s\d+$/.test(hash)&&S.some(s=>'#s'+s[0]===hash);
@@ -365,7 +400,7 @@ const open=hash=>{
 const go=h=>{history.pushState(null,'',h);open(h)};
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="#"]'),b=e.target.closest('.blk');
-  if(a){e.preventDefault();go(a.hash)}else if(b)go('#s'+b.dataset.s);
+  if(a){e.preventDefault();go(a.getAttribute('href'))}else if(b)go('#s'+b.dataset.s);
 });
 addEventListener('popstate',()=>open(location.hash));
 open(location.hash);
