@@ -137,6 +137,12 @@ summary::before{content:"";flex:none;width:6px;height:6px;border:solid var(--ink
 details[open]>summary::before{transform:translateY(-2px) rotate(45deg)}
 .st summary{color:var(--ink-2);font-size:14px;width:fit-content}
 .st details p{color:var(--ink-2);padding-bottom:12px}
+.crew{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:4px 0 12px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.crew>div{background:var(--head);padding:8px 10px;min-width:0}
+.crew dt{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3)}
+.crew dd{margin:2px 0 0;font-size:14px;line-height:20px;color:var(--ink)}
+.crew dd.open{color:#f0899f}
+@media(min-width:760px){.crew{grid-template-columns:repeat(4,1fr);margin-left:40px}}
 
 .prep li{display:grid;gap:8px 16px;align-items:start}
 .prep .burn{justify-self:start}
@@ -336,7 +342,7 @@ $('grid').innerHTML=`<div class="hd" style="grid-row:1;border-top:0;color:var(--
 
 $('routeList').innerHTML=zones.map(z=>`<li><h3>${esc(z)}</h3><div>${S.filter(s=>s[4]===z).map(s=>`<a href="#s${s[0]}">${burn(s[0])}<b>${esc(s[1])}</b><span class="icons">${s.kinds.map(k=>`<i class="k-${k}" title="${K[k]}">${icon(k)}</i>`).join('')}</span></a>`).join('')}</div></li>`).join('');
 
-const station=s=>`<article class="st" id="s${s[0]}">${burn(s[0])}<div class="in"><div><h3>${esc(s[1])}</h3><p class="meta">${esc(s[3])}, ${ppl(s[2])}</p>${tags(s.kinds)}</div><div class="rule"><p>${esc(s[5])}</p>${s[9]?`<p class="meta">* ${esc(s[9])}</p>`:''}<details><summary>Organiser notes</summary><p>${esc(s[6])}</p></details></div></div></article>`;
+const station=s=>`<article class="st" id="s${s[0]}">${burn(s[0])}<div class="in"><div><h3>${esc(s[1])}</h3><p class="meta">${esc(s[3])}, ${ppl(s[2])}</p>${tags(s.kinds)}</div><div class="rule"><p>${esc(s[5])}</p>${s[9]?`<p class="meta">* ${esc(s[9])}</p>`:''}<details><summary>Organiser notes</summary><p>${esc(s[6])}</p></details></div></div><dl class="crew" data-s="${s[0]}"></dl></article>`;
 const has=(s,f)=>f==='all'||s.kinds.includes(f);
 $('filters').innerHTML=['all',...Object.keys(K)].map(f=>`<button class="f k-${f}" id="f-${f}" data-f="${f}">${K[f]?icon(f)+K[f]:'All'}<small>${S.filter(s=>has(s,f)).length}</small></button>`).join('');
 const show=f=>{
@@ -385,7 +391,8 @@ const issues=p=>{const L=legsOf(p),w=[];
   if(L.filter(x=>DRINKS.has(x)).length>2)w.push('more than 2 drinking stations');
   return w};
 const chip=(p,s)=>`<span class="chip${sel&&sel.p===p&&sel.from===s?' sel':''}" draggable="true" tabindex="0" role="button" data-p="${esc(p)}" data-s="${s}">${esc(p)}${s?`<button class="x" type="button" aria-label="Remove ${esc(p)} from ${esc(SN[s][1])}">×</button>`:''}</span>`;
-const render=()=>{
+const crews=()=>document.querySelectorAll('.crew').forEach(d=>{const n=+d.dataset.s;d.innerHTML=teams.map(([tn,c])=>{const w=(PLAN[tn]||fresh(tn))[n];return `<div><dt><i class="sw" style="--c:var(--${c})"></i>${tn}</dt><dd${w.length?'':' class="open"'}>${w.length?w.map(esc).join(', '):'Nobody yet'}</dd></div>`}).join('')});
+const render=()=>{crews();
   const st=plan(),ppl=ROSTER[team];
   $('asgList').innerHTML=S.map(s=>{const w=st[s[0]],gap=s[2]-w.length;return `<li data-s="${s[0]}">${burn(s[0])}<b>${esc(s[1])}<span class="icons">${s.kinds.map(k=>`<i class="k-${k}" title="${K[k]}">${icon(k)}</i>`).join('')}</span></b><span class="who">${w.map(p=>chip(p,s[0])).join('')}${gap>0?`<span class="need">needs ${gap} more</span>`:gap<0?`<span class="need">${-gap} extra</span>`:''}${FLAG[s[0]]?`<small class="open">${FLAG[s[0]]}</small>`:''}</span></li>`}).join('');
   $('freeList').innerHTML=ppl.map(p=>{const L=legsOf(p),w=issues(p);return `<li><div class="pr">${chip(p,0)}${CAPTAIN[team]===p?'<small>captain</small>':''}<span class="cnt${w.length?' bad':''}" title="${L.length} stations">${L.length}</span></div><ul class="sub">${L.length?L.map(n=>`<li>${burn(n)}${esc(SN[n][1])}</li>`).join(''):'<li class="none">No stations yet</li>'}</ul>${w.length?`<p class="warn">${w.join(', ')}</p>`:''}</li>`}).join('');
