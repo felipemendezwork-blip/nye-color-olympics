@@ -93,7 +93,23 @@ nav a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
 .asg .who{grid-column:2;color:var(--ink-2)}
 .asg .who.open{color:var(--ink-3)}
 @media(min-width:760px){.asg li{grid-template-columns:40px 280px minmax(0,1fr)}.asg .who{grid-column:3}}
-.people{columns:2 300px;column-gap:0}.people li{display:flex;justify-content:space-between;align-items:center;gap:12px;break-inside:avoid;border-top:1px solid var(--line)}
+.people{columns:2 300px;column-gap:0}.people>li{break-inside:avoid;border-top:1px solid var(--line)}
+.pr{display:flex;align-items:center;gap:8px}
+.sub{margin:8px 0 0;padding-left:24px;color:var(--ink-2);font-size:14px;display:grid;gap:4px}
+.sub li{display:flex;align-items:center;gap:8px}.sub .none{color:var(--ink-3)}
+.warn{color:#f0899f;font-size:13px;margin:4px 0 0 0}
+.who{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.who small{flex-basis:100%}
+.chip{display:inline-flex;align-items:center;gap:2px;min-height:32px;padding:0 4px 0 10px;border-radius:6px;background:var(--raised);border:1px solid var(--line-2);color:var(--ink);font-size:14px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.pr .chip{padding-right:10px}
+.chip .x{width:24px;height:24px;border:0;background:none;color:var(--ink-3);border-radius:4px;font-size:16px;cursor:pointer}
+.chip.sel{background:var(--ink);color:#121214}.chip.sel .x{color:#121214}
+.chip:focus-visible,.chip .x:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.need{font-size:13px;color:#f0899f}
+.cnt{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:4px;background:#000;color:#fff;font:500 13px var(--mono);margin-left:auto}
+.cnt.bad{background:#e5484d}
+.hint{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:13px;color:var(--ink-2);border-bottom:1px solid var(--line)}
+.hint span{flex:1}.hint .f{flex:none}
+.asg>li.over,.people.over{background:var(--raised)}
 .people small,.who small{color:var(--ink-3)}.legs{display:flex;gap:4px}
 .mapwrap{background:#0b0b0c;padding:8px}
 #mapSvg{display:block;width:100%;max-width:640px;margin:0 auto;height:auto;font-family:var(--font)}
@@ -208,15 +224,16 @@ footer a{color:var(--ink)}
   <div class="filters" role="group" aria-label="Pick a team" id="teamPick"></div>
   <section class="pane">
     <div class="ph"><i class="sw" id="teamSw"></i><h2 id="teamName"></h2><span id="teamMeta"></span></div>
+    <div class="hint"><span id="hint" aria-live="polite"></span><button class="f" id="reset" type="button">Reset team</button></div>
     <ol class="rows asg" id="asgList"></ol>
   </section>
   <div>
     <section class="pane">
-      <div class="ph"><h2>Who runs where</h2><span>Station numbers</span></div>
+      <div class="ph"><h2>Who runs where</h2><span id="peopleMeta"></span></div>
       <ol class="rows people" id="freeList"></ol>
     </section>
   </div>
-  <p class="lede">Mock assignments to adjust. Everyone runs at least two stations, never back to back: after one, follow the baton and get to your next. Nobody has more than two drinking legs. Names on the spicy, pool and smoking stations are placeholders until people opt in.</p>
+  <p class="lede">Mock assignments to adjust. Everyone runs at least two stations, never back to back: after one, follow the baton and get to your next. Nobody has more than two drinking legs. Names on the spicy, pool and smoking stations are placeholders until people opt in. Your edits save on this phone or computer only, so other people won't see them.</p>
 </div>
 
 <div class="page" id="stations">
@@ -354,15 +371,76 @@ const CAPTAIN={"Erudite": "Alexander Bricken"};
 const ASSIGN={"Abnegation": {"a": {"1": ["Aubrey Warley"], "2": ["Grace Sipp", "Trenton Bricken"], "3": ["Noam", "Sean Ervine"], "4": ["Rorke Kuttel", "Nico Hughes"], "5": ["Maggie Krassner", "Henry Pearson"], "6": ["Elena Hughes", "Charlie Broadbent"], "7": ["Sean Ervine", "Ava Spotts"], "8": ["Henry Pearson", "Maggie Krassner"], "9": ["Lizzy Rueppel"], "10": ["Rorke Kuttel", "Malachi", "Ariadne Xenopoulos"], "11": ["Ruhi Kamdar"], "12": ["Malachi", "Noam"], "13": ["Ariadne Xenopoulos", "Ruhi Kamdar", "Henry Pearson", "Ava Spotts", "Grace Sipp", "Aubrey Warley", "Trenton Bricken", "Maggie Krassner"], "14": ["Charlie Broadbent", "Elena Hughes"], "15": ["Lizzy Rueppel", "Nico Hughes"]}, "legs": {"Nico Hughes": [4, 15], "Ariadne Xenopoulos": [10, 13], "Ava Spotts": [7, 13], "Elena Hughes": [6, 14], "Grace Sipp": [2, 13], "Malachi": [10, 12], "Noam": [3, 12], "Rorke Kuttel": [4, 10], "Maggie Krassner": [5, 8, 13], "Charlie Broadbent": [6, 14], "Lizzy Rueppel": [9, 15], "Sean Ervine": [3, 7], "Trenton Bricken": [2, 13], "Henry Pearson": [5, 8, 13], "Aubrey Warley": [1, 13], "Ruhi Kamdar": [11, 13]}}, "Amity": {"a": {"1": ["Nicolas Machado"], "2": ["Ed Bracey", "Khefri Wilcox"], "3": ["Sabrina Salgado", "Charles Bacha"], "4": ["Nate Jones", "Amenti"], "5": ["Ayomide Soleye", "Josie Hughes"], "6": ["Mehar Makker", "Arianna Shooshani"], "7": ["Chloe Ventura", "Anastasia Ahani"], "8": ["Nicolas Machado", "Josie Hughes"], "9": ["Arianna Shooshani"], "10": ["Sienna Santer", "Shaina Zafar", "Emma Frati"], "11": ["Mehar Makker"], "12": ["India Wilcox", "Chloe Ventura"], "13": ["Sabrina Salgado", "Shaina Zafar", "Charles Bacha", "Anastasia Ahani", "Ayomide Soleye", "Sienna Santer", "Amenti", "Nate Jones"], "14": ["Emma Frati", "Khefri Wilcox"], "15": ["India Wilcox", "Ed Bracey"]}, "legs": {"Ayomide Soleye": [5, 13], "Charles Bacha": [3, 13], "Chloe Ventura": [7, 12], "Ed Bracey": [2, 15], "Emma Frati": [10, 14], "India Wilcox": [12, 15], "Khefri Wilcox": [2, 14], "Mehar Makker": [6, 11], "Nate Jones": [4, 13], "Nicolas Machado": [1, 8], "Sabrina Salgado": [3, 13], "Shaina Zafar": [10, 13], "Sienna Santer": [10, 13], "Arianna Shooshani": [6, 9], "Anastasia Ahani": [7, 13], "Josie Hughes": [5, 8], "Amenti": [4, 13]}}, "Candor": {"a": {"1": ["Will Sheng"], "2": ["Harrison Burke", "Alina"], "3": ["Sophie O’Reilly", "Felipe Mendez"], "4": ["Diego", "Maya Bluthenthal"], "5": ["Dariush", "Nafsika"], "6": ["Ali Soufraki", "Cassandra Galli"], "7": ["Maya Bluthenthal", "Kelsey Zeng"], "8": ["Dariush", "Will Sheng"], "9": ["Marco Hughes"], "10": ["John Pohmer", "George Liatis", "Chloe Azar"], "11": ["Kristen Lewis"], "12": ["Chloe Azar", "George Liatis"], "13": ["Marco Hughes", "Diego", "John Pohmer", "Kristen Lewis", "Felipe Mendez", "Harrison Burke", "Nafsika", "Alina"], "14": ["Cassandra Galli", "Ali Soufraki"], "15": ["Kelsey Zeng", "Sophie O’Reilly"]}, "legs": {"Felipe Mendez": [3, 13], "Ali Soufraki": [6, 14], "Alina": [2, 13], "Cassandra Galli": [6, 14], "Diego": [4, 13], "Harrison Burke": [2, 13], "John Pohmer": [10, 13], "Kristen Lewis": [11, 13], "Marco Hughes": [9, 13], "Sophie O’Reilly": [3, 15], "Will Sheng": [1, 8], "Nafsika": [5, 13], "Chloe Azar": [10, 12], "George Liatis": [10, 12], "Kelsey Zeng": [7, 15], "Maya Bluthenthal": [4, 7], "Dariush": [5, 8]}}, "Erudite": {"a": {"1": ["Emily Lennon"], "2": ["Cay O’Connor", "Tomasz Wislicki"], "3": ["Michael Cantor", "Juan Borges"], "4": ["Bella Dunbar", "Josh Siegel"], "5": ["Cate Delafield", "Ben Rifkin"], "6": ["Alexander Bricken", "Zoe Metalios"], "7": ["Bella Dunbar", "Kailey Dubinsky"], "8": ["Alexander Bricken", "Zoe Metalios"], "9": ["Palmer Nix"], "10": ["Michael Rubin", "Emily W", "Juan Borges"], "11": ["Noor"], "12": ["Devan Jeffery", "Palmer Nix"], "13": ["Emily Lennon", "Ben Rifkin", "Tomasz Wislicki", "Cate Delafield", "Cay O’Connor", "Emily W", "Noor", "Michael Rubin"], "14": ["Devan Jeffery", "Josh Siegel"], "15": ["Kailey Dubinsky", "Michael Cantor"]}, "legs": {"Alexander Bricken": [6, 8], "Bella Dunbar": [4, 7], "Cay O’Connor": [2, 13], "Emily Lennon": [1, 13], "Emily W": [10, 13], "Josh Siegel": [4, 14], "Kailey Dubinsky": [7, 15], "Zoe Metalios": [6, 8], "Palmer Nix": [9, 12], "Devan Jeffery": [12, 14], "Tomasz Wislicki": [2, 13], "Ben Rifkin": [5, 13], "Michael Cantor": [3, 15], "Noor": [11, 13], "Cate Delafield": [5, 13], "Juan Borges": [3, 10], "Michael Rubin": [10, 13]}}};
 const FLAG={6:"Opt-in pair, placeholder",12:"Opt-in same-gender pair, strong swimmers, placeholder",14:"Smokers only, placeholder",15:"Opt-in, placeholder"};
 const tcol=Object.fromEntries(teams.map(t=>[t[0],t[1]]));
+// Editable plan: starts from the draft, edits are kept in this browser only.
+const KEY='nye-plan-v1',DRINKS=new Set(S.filter(s=>s[7]).map(s=>s[0])),SN=Object.fromEntries(S.map(s=>[s[0],s]));
+const fresh=n=>Object.fromEntries(S.map(s=>[s[0],[...ASSIGN[n].a[s[0]]]]));
+let PLAN={};try{PLAN=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(PLAN))}catch(e){}};
+let team=teams[0][0],sel=null,drag=null;
+const plan=()=>PLAN[team]||(PLAN[team]=fresh(team));
+const legsOf=p=>S.map(s=>s[0]).filter(n=>plan()[n].includes(p));
+const issues=p=>{const L=legsOf(p),w=[];
+  if(L.length<2)w.push(L.length?'only 1 station':'no stations');
+  if(L.some((x,i)=>i&&x-L[i-1]<2))w.push('back to back');
+  if(L.filter(x=>DRINKS.has(x)).length>2)w.push('more than 2 drinking stations');
+  return w};
+const chip=(p,s)=>`<span class="chip${sel&&sel.p===p&&sel.from===s?' sel':''}" draggable="true" tabindex="0" role="button" data-p="${esc(p)}" data-s="${s}">${esc(p)}${s?`<button class="x" type="button" aria-label="Remove ${esc(p)} from ${esc(SN[s][1])}">×</button>`:''}</span>`;
+const render=()=>{
+  const st=plan(),ppl=ROSTER[team];
+  $('asgList').innerHTML=S.map(s=>{const w=st[s[0]],gap=s[2]-w.length;return `<li data-s="${s[0]}">${burn(s[0])}<b>${esc(s[1])}<span class="icons">${s.kinds.map(k=>`<i class="k-${k}" title="${K[k]}">${icon(k)}</i>`).join('')}</span></b><span class="who">${w.map(p=>chip(p,s[0])).join('')}${gap>0?`<span class="need">needs ${gap} more</span>`:gap<0?`<span class="need">${-gap} extra</span>`:''}${FLAG[s[0]]?`<small class="open">${FLAG[s[0]]}</small>`:''}</span></li>`}).join('');
+  $('freeList').innerHTML=ppl.map(p=>{const L=legsOf(p),w=issues(p);return `<li><div class="pr">${chip(p,0)}${CAPTAIN[team]===p?'<small>captain</small>':''}<span class="cnt${w.length?' bad':''}" title="${L.length} stations">${L.length}</span></div><ul class="sub">${L.length?L.map(n=>`<li>${burn(n)}${esc(SN[n][1])}</li>`).join(''):'<li class="none">No stations yet</li>'}</ul>${w.length?`<p class="warn">${w.join(', ')}</p>`:''}</li>`}).join('');
+  const filled=S.reduce((a,s)=>a+Math.min(st[s[0]].length,s[2]),0),need=S.reduce((a,s)=>a+s[2],0),bad=ppl.filter(p=>issues(p).length).length;
+  $('peopleMeta').textContent=bad?`${bad} ${bad>1?'need':'needs'} a fix`:'Everyone OK';
+  $('hint').textContent=sel?`Moving ${sel.p}: tap a station, or tap a name to swap`:`${filled} of ${need} spots filled. Drag a name onto a station, or tap a name and then a station.`;
+};
 const showTeam=n=>{
-  const a=ASSIGN[n];
+  team=n;sel=null;
   document.querySelectorAll('.tp').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===n));
   $('teamSw').style.setProperty('--c',`var(--${tcol[n]})`);
   $('teamName').textContent=n;
   $('teamMeta').textContent=`${ROSTER[n].length} people · Captain: ${CAPTAIN[n]||'to name'}`;
-  $('asgList').innerHTML=S.map(s=>{const w=a.a[s[0]];return `<li>${burn(s[0])}<b>${esc(s[1])}<span class="icons">${s.kinds.map(k=>`<i class="k-${k}" title="${K[k]}">${icon(k)}</i>`).join('')}</span></b><span class="who">${esc(w.join(', '))}${FLAG[s[0]]?`<br><small class="open">${FLAG[s[0]]}</small>`:''}</span></li>`}).join('');
-  $('freeList').innerHTML=ROSTER[n].map(p=>`<li><span>${esc(p)}${CAPTAIN[n]===p?' <small>captain</small>':''}</span><span class="legs">${a.legs[p].map(burn).join('')}</span></li>`).join('');
+  render();
 };
+// Move p (from station `from`, 0 = roster) to station `to`; dropping on `over` swaps the two
+const place=(p,from,to,over)=>{
+  const st=plan();
+  if(from===to&&!over)return;
+  if(over&&over!==p&&st[to].includes(over)){
+    if(from&&st[from].includes(over)&&from!==to)return;
+    st[to][st[to].indexOf(over)]=p;
+    if(from)st[from][st[from].indexOf(p)]=over;
+  }else{
+    if(st[to].includes(p))return;
+    if(from)st[from].splice(st[from].indexOf(p),1);
+    st[to].push(p);
+  }
+  save();
+};
+const unplace=(p,s)=>{const w=plan()[s],i=w.indexOf(p);if(i>-1){w.splice(i,1);save()}};
+const tp=$('teams');
+tp.addEventListener('click',e=>{
+  const x=e.target.closest('.x'),c=e.target.closest('.chip'),row=e.target.closest('.asg>li');
+  if(x){unplace(c.dataset.p,+c.dataset.s);sel=null;return render()}
+  if(c){const p=c.dataset.p,s=+c.dataset.s;
+    if(sel&&sel.p===p&&sel.from===s)sel=null;
+    else if(sel&&s){place(sel.p,sel.from,s,p);sel=null}
+    else sel={p,from:s};
+    return render()}
+  if(row&&sel){place(sel.p,sel.from,+row.dataset.s);sel=null;render()}
+});
+tp.addEventListener('keydown',e=>{const c=e.target.closest('.chip');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click()}if(e.key==='Escape'&&sel){sel=null;render()}});
+tp.addEventListener('dragstart',e=>{const c=e.target.closest('.chip');if(!c)return;drag={p:c.dataset.p,from:+c.dataset.s};e.dataTransfer.setData('text/plain',drag.p);e.dataTransfer.effectAllowed='move'});
+const zone=e=>e.target.closest('.asg>li')||e.target.closest('.people');
+tp.addEventListener('dragover',e=>{const z=drag&&zone(e);if(!z)return;e.preventDefault();tp.querySelectorAll('.over').forEach(o=>o!==z&&o.classList.remove('over'));z.classList.add('over')});
+tp.addEventListener('dragend',()=>{drag=null;tp.querySelectorAll('.over').forEach(o=>o.classList.remove('over'))});
+tp.addEventListener('drop',e=>{const z=drag&&zone(e);if(!z)return;e.preventDefault();
+  if(z.dataset.s){const c=e.target.closest('.chip');place(drag.p,drag.from,+z.dataset.s,c&&+c.dataset.s===+z.dataset.s?c.dataset.p:null)}
+  else if(drag.from)unplace(drag.p,drag.from);
+  drag=null;sel=null;render()});
+let armed=0;
+$('reset').addEventListener('click',e=>{
+  if(Date.now()-armed>3000){armed=Date.now();e.target.textContent='Tap again to reset';setTimeout(()=>e.target.textContent='Reset team',3000);return}
+  delete PLAN[team];save();armed=0;e.target.textContent='Reset team';sel=null;render()});
 $('teamPick').innerHTML=teams.map(([n,c])=>`<button class="f tp" data-t="${n}" style="--c:var(--${c})"><i class="sw"></i>${n}<small>${ROSTER[n].length}</small></button>`).join('');
 $('teamPick').addEventListener('click',e=>{const b=e.target.closest('.tp');if(b)showTeam(b.dataset.t)});
 showTeam(teams[0][0]);
