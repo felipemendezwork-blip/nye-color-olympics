@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NYE Color Olympics</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="A phone-friendly guide to a four-team New Year's Eve relay party, with the course, every station's rules, the prep timeline, the budget and swap ideas. Readers switch between five tabs, tap a station on the course timeline and filter by drink, spicy, food, physical or task. Dark graphite panels like a video editor, with a coloured track per team. Also called a beer olympics or color war run sheet.">
+<meta name="claude:search" content="A phone-friendly guide to a four-team New Year's Eve relay party, with the course, every station's rules, the prep timeline, the budget and swap ideas. Readers switch between six tabs, see each team's roster and mock station assignments, tap a station on the course timeline and filter by drink, spicy, food, physical or task. Dark graphite panels like a video editor, with a coloured track per team. Also called a beer olympics or color war run sheet.">
 <style>
 :root{color-scheme:dark;--bg:#0f0f10;--pane:#151516;--head:#19191b;--raised:#232325;--raised-2:#2b2b2e;--line:rgba(237,237,237,.08);--line-2:rgba(237,237,237,.14);--ink:#ededed;--ink-2:#a1a1a6;--ink-3:#8c8c92;
 --red:#e5484d;--blue:#3e7bfa;--green:#30a46c;--yellow:#f5c84c;--purple:#8e6cf0;
@@ -25,10 +25,11 @@ svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:
 .burn{font:500 12px/20px var(--mono);font-variant-numeric:tabular-nums;color:#fff;background:#000;padding:0 6px;border-radius:4px;white-space:nowrap;display:inline-block}
 
 h1{font-size:16px;line-height:24px;font-weight:600;padding:16px 8px 4px}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:4px;padding:0 4px;margin-bottom:8px;border-bottom:1px solid var(--line)}
-nav a{display:flex;align-items:center;min-height:48px;padding:0 8px;font-weight:500;text-decoration:none;color:var(--ink-3);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s var(--ease)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 4px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 8px;font-weight:500;text-decoration:none;color:var(--ink-3);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s var(--ease)}
 nav a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
 @media(min-width:760px){nav a{padding:0 12px}}
+@media(max-width:420px){nav{gap:0}nav a{padding:0 6px;font-size:14px}}
 
 .page{display:grid;gap:8px}
 .intro{padding:20px 8px 16px}
@@ -82,6 +83,18 @@ nav a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
 .icons{display:flex;gap:6px}
 .icons i{color:var(--k);display:flex}
 
+.sw{width:10px;height:10px;border-radius:2px;background:var(--c);flex:none}
+.f.tp[aria-pressed=true]{background:var(--c);color:#121214}
+.f.tp[aria-pressed=true] .sw,.f.tp[aria-pressed=true] small{background:none;color:#121214}
+.f.tp[aria-pressed=true] .sw{background:#121214}
+.asg li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 0;align-items:start}
+.asg .burn{justify-self:start;margin-top:1px}
+.asg b{font-weight:500;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.asg .who{grid-column:2;color:var(--ink-2)}
+.asg .who.open{color:var(--ink-3)}
+@media(min-width:760px){.asg li{grid-template-columns:40px 280px minmax(0,1fr)}.asg .who{grid-column:3}}
+.people{columns:2 300px;column-gap:0}.people li{display:flex;justify-content:space-between;align-items:center;gap:12px;break-inside:avoid;border-top:1px solid var(--line)}
+.people small,.who small{color:var(--ink-3)}.legs{display:flex;gap:4px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0}
 .f{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--raised);font-weight:500;color:var(--k,var(--ink));transition:background-color .15s var(--ease)}
 .f small{font:400 12px/1 var(--mono);color:var(--ink-2)}
@@ -139,7 +152,7 @@ footer a{color:var(--ink)}
 <div class="app">
 <h1>NYE Color Olympics</h1>
 <nav aria-label="Pages">
-  <a href="#overview" aria-current="page">Overview</a><a href="#stations">Stations</a><a href="#prep">Prep</a><a href="#budget">Budget</a><a href="#swaps">Swaps</a>
+  <a href="#overview" aria-current="page">Overview</a><a href="#teams">Teams</a><a href="#stations">Stations</a><a href="#prep">Prep</a><a href="#budget">Budget</a><a href="#swaps">Swaps</a>
 </nav>
 <main>
 
@@ -169,7 +182,7 @@ footer a{color:var(--ink)}
       <section class="pane">
         <div class="ph"><h2>How it works</h2></div>
         <div class="body">
-          <p>Every team gets a colour and 16 or 17 people. The baton starts at the house, heads out across the field, comes back, crosses the lawn, goes through the pool and ends at the flag. Each person runs one or two stations, so nobody is stuck at one post all night or carries the whole team's drinking. First team to raise their flag wins.</p>
+          <p>Every team gets a colour and 16 or 17 people. The baton starts at the house, heads out across the field, comes back, crosses the lawn, goes through the pool and ends at the flag. Everyone runs at least two stations, never back to back, so after one you follow the baton and get to your next. Nobody carries the whole team's drinking. First team to raise their flag wins.</p>
           <ul>
             <li>Everyone gets a printed sheet with the rules and their stations.</li>
             <li>Be at your station before the relay starts.</li>
@@ -183,6 +196,21 @@ footer a{color:var(--ink)}
       <ol class="rows route" id="routeList"></ol>
     </section>
   </div>
+</div>
+
+<div class="page" id="teams">
+  <div class="filters" role="group" aria-label="Pick a team" id="teamPick"></div>
+  <section class="pane">
+    <div class="ph"><i class="sw" id="teamSw"></i><h2 id="teamName"></h2><span id="teamMeta"></span></div>
+    <ol class="rows asg" id="asgList"></ol>
+  </section>
+  <div>
+    <section class="pane">
+      <div class="ph"><h2>Who runs where</h2><span>Station numbers</span></div>
+      <ol class="rows people" id="freeList"></ol>
+    </section>
+  </div>
+  <p class="lede">Mock assignments to adjust. Everyone runs at least two stations, never back to back: after one, follow the baton and get to your next. Nobody has more than two drinking legs. Names on the spicy, pool and smoking stations are placeholders until people opt in.</p>
 </div>
 
 <div class="page" id="stations">
@@ -243,13 +271,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id);
 const S=[
 [1,"Coffee & Fireball",1,"Start line (terrace)","House","Take a shot of coffee, then a shot of Fireball. Glass down, tag the next leg.","Fireball straight from the freezer, 25ml singles. Cold brew poured ahead for each team.",1,""],
-[2,"The Great British Dunk",1,"House: kitchen","House","Dunk a Rich Tea in a hot cuppa for a full 5-second count, then get it into your mouth in one piece. It breaks, new biscuit.","Big pot brewed before the start; hot, not scalding. Top up the water every couple of teams.",0,""],
+[2,"The Great British Dunk",2,"House: kitchen","House","Both of you dunk a Rich Tea in a hot cuppa for a full 5-second count, then get it into your mouth in one piece. It breaks, new biscuit.","Big pot brewed before the start; hot, not scalding. Top up the water every couple of teams.",0,""],
 [3,"Saltine Crackers",2,"House: kitchen","House","Both partners eat 6 saltine crackers each, 12 in total. As soon as you've both swallowed the last one, move on.","Count out 12 crackers per pair before the start, plus spares.",0,""],
-[4,"Magnum Ice Cream",1,"Across the field","The field","Eat a whole Magnum as fast as you can. Last bite swallowed, tag the next leg.","Magnums stay in the freezer until the baton leaves the house, then out to the field in a cool box.",0,""],
-[5,"Hidden Ice & Wellie Wang",1,"Across the field","The field","Find your team's hidden Smirnoff Ice, chug it, then throw a wellie past the line. Short of the line, throw again.","Wellie wanging is a real English country fair sport, and the open field gives it room. Ices hidden in a marked zone, tagged with team-colour tape.",1,""],
+[4,"Magnum Ice Cream",2,"Across the field","The field","Both of you eat a whole Magnum as fast as you can. Both last bites swallowed, tag the next leg.","Magnums stay in the freezer until the baton leaves the house, then out to the field in a cool box.",0,""],
+[5,"Hidden Ice & Wellie Wang",2,"Across the field","The field","One of you finds your team's hidden Smirnoff Ice and chugs it, then the other throws a wellie past the line. Short of the line, throw again.","Wellie wanging is a real English country fair sport, and the open field gives it room. Ices hidden in a marked zone, tagged with team-colour tape.",1,""],
 [6,"Belly-Button Tequila",2,"Table by the ice creams","The field","One lies on their back. Partner licks the belly button, adds salt, pours a tequila shot in. First person sits up, drinks it, then takes the lime wedge from partner's mouth.","Volunteers only; pairs who already know each other. Mat or towel down.",1,"int"],
 [7,"Watermelon Bowl",2,"Terrace (covered)","Back to the house","Eat half a watermelon between you, pour two beers into the empty half, drink them from it.","Slowest station on the course. Pre-cut halves; quarters if melons are scarce.",1,""],
-[8,"Long Division",1,"House: dining table","Back to the house","Solve one long-division problem by hand. Whoever does this has already done a drinking station. Judge checks; wrong answer means a fresh problem.","Give it to someone who already did an earlier drinking leg, like Coffee & Fireball or Belly-Button Tequila. Three printed problems per team at the same difficulty.",0,""],
+[8,"Long Division",2,"House: dining table","Back to the house","Solve one long-division problem by hand together. Both of you have already done a drinking station. Judge checks; wrong answer means a fresh problem.","Give it to a pair who already did an earlier drinking leg, like Coffee & Fireball or Belly-Button Tequila. Three printed problems per team at the same difficulty.",0,""],
 [9,"Happy Meal Showdown",1,"Lawn (centre)","Lawn","Head-to-head vs the next runner who arrives. Rock paper scissors: winner eats, loser runs to the checkpoint and back, then RPS again. First to finish their meal moves on. Loser keeps their meal and waits for the next runner. The last runner waits 30 seconds, then moves on.","Halfway on purpose: the head-to-head pulls the field back together. First runner waits for an opponent. Checkpoint about 20m out. Needs a judge.",0,""],
 [10,"Flip Cup",3,"Lawn (table)","Lawn","Three rounds. Each player drinks and flips in turn; all three cups flipped is one round.","Cups about a third full.",1,""],
 [11,"Dizzy Bat",1,"Lawn (grass)","Lawn","Stand the bat up, forehead on the knob, spin 10 times. Chug a beer, then run to the next station.","Grass only, spotter on hand, away from the pool and steps.",1,"phy"],
@@ -291,7 +319,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#list',S.map(s=>({'#':s[0]
 const P=[["By Dec 19","Confirm with the estate: smoking area, freezer space, tables, towels, noise curfew, pool rules for guests."],["By Dec 19","Confirm the lifeguard for the pool stations."],["By Dec 21","Lock team colours and name a captain per team."],["By Dec 21","Allergy check across all 67 for the food stations."],["Dec 22 to 28","Captains fill their slots. Nobody on back-to-back legs, two drinking legs max each, swimmers are strong swimmers."],["By Dec 28","Name the zone marshals: house, terrace, lawn, pool, finish."],["Dec 29","Test-freeze one T-shirt and try to break it by hand."],["Dec 29","Buy non-perishables: cups, saltines, tobacco, tees, flags. Set the drinks aside."],["Dec 30","Freeze 5 T-shirts. Fireball into the freezer."],["Dec 31, morning","Buy fresh: Rich Tea, limes, watermelons, Magnums (straight into the freezer)."],["Dec 31, morning","Pre-order Happy Meals for pickup 30 min before start."],["Start minus 3h","Set the course: tape, station cards, halfway and checkpoint markers. Hide the Ices."],["Start minus 1h","Pool check with the lifeguard. Towels and robes at the pool house."],["Start minus 30","Captains' briefing: rules, opt-outs, safety, how the finish works."],["Start minus 15","Teams at the start line in colours. Group photo."],["Start","Relay goes."],["Finish","Tug of war bonus, awards, dry clothes for swimmers, food out."],["By 23:30","Course cleared, everyone warm and fed."],["Midnight","Happy New Year."]];
 $('prepList').innerHTML=[...new Set(P.map(p=>p[0]))].map(d=>`<li>${burn(d)}<div>${P.filter(p=>p[0]===d).map(p=>`<p>${esc(p[1])}</p>`).join('')}</div></li>`).join('');
 
-const I=[["Coffee & Fireball","Plastic shot glasses (50)",1,4],["Great British Dunk","Rich Tea biscuits (300g)",3,2.4],["Saltine Crackers","Saltine crackers (box)",2,6],["Magnum Ice Cream","Magnum Classic (4 pack)",2,9],["Long Division","Printing + pens",1,5],["Belly-Button Tequila","Limes",10,3],["Belly-Button Tequila","Salt",1,0.75],["Watermelon Bowl","Watermelon",2,8],["Happy Meal Showdown","Happy Meal",5,24],["Flip Cup","Plastic party cups (50)",1,6],["Hidden Ice & Wellie Wang","Wellies, cheap pair",1,15],["Dizzy Bat","Plastic baseball bat",2,16],["Boob Luge & Beer Dive","Beer funnel",2,20],["Rolling Station","Rolling tobacco 30g",1,26],["Rolling Station","Papers, filters, lighters",1,5],["Rolling Station","Herbal smoking blend",1,8],["Royal Formation","Union Jack flag",1,6],["Frozen T-Shirt Finale","White tees (5 pack)",1,10],["Frozen T-Shirt Finale","Freezer bags",1,2],["Frozen T-Shirt Finale","Team colour flags",4,24],["Frozen T-Shirt Finale","Garden canes (flag poles)",1,4],["Set-up","Coloured tape, one per team",4,6.4],["Set-up","Sharpies + printed station cards",1,12],["Set-up","First aid kit",1,15],["Set-up","Whistles (5)",1,5]];
+const I=[["Coffee & Fireball","Plastic shot glasses (50)",1,4],["Great British Dunk","Rich Tea biscuits (300g)",3,2.4],["Saltine Crackers","Saltine crackers (box)",2,6],["Magnum Ice Cream","Magnum Classic (4 pack)",3,13.5],["Long Division","Printing + pens",1,5],["Belly-Button Tequila","Limes",10,3],["Belly-Button Tequila","Salt",1,0.75],["Watermelon Bowl","Watermelon",2,8],["Happy Meal Showdown","Happy Meal",5,24],["Flip Cup","Plastic party cups (50)",1,6],["Hidden Ice & Wellie Wang","Wellies, cheap pair",1,15],["Dizzy Bat","Plastic baseball bat",2,16],["Boob Luge & Beer Dive","Beer funnel",2,20],["Rolling Station","Rolling tobacco 30g",1,26],["Rolling Station","Papers, filters, lighters",1,5],["Rolling Station","Herbal smoking blend",1,8],["Royal Formation","Union Jack flag",1,6],["Frozen T-Shirt Finale","White tees (5 pack)",1,10],["Frozen T-Shirt Finale","Freezer bags",1,2],["Frozen T-Shirt Finale","Team colour flags",4,24],["Frozen T-Shirt Finale","Garden canes (flag poles)",1,4],["Set-up","Coloured tape, one per team",4,6.4],["Set-up","Sharpies + printed station cards",1,12],["Set-up","First aid kit",1,15],["Set-up","Whistles (5)",1,5]];
 const items=I.filter(i=>i[0]!=="Set-up"),setup=I.filter(i=>i[0]==="Set-up"),add=a=>a.reduce((t,i)=>t+i[3],0);
 const B=[["Station supplies",add(items)],["Set-up",add(setup)]];B.push(["Buffer (15%)",Math.round((B[0][1]+B[1][1])*.15)]);
 const gbp=n=>'£'+n.toFixed(2);
@@ -306,6 +334,24 @@ $('items').innerHTML=I.map(i=>`<tr><td>${esc(i[0])}</td><td>${esc(i[1])}</td><td
 const W=[["Greggs Showdown","Swap for Happy Meal Showdown","Same rules; the meal is a Greggs sausage roll, a bag of crisps and a Fruit Shoot. Cheaper and easier to buy ahead on NYE."],["Christmas Cracker Duel","Add next to the Showdown","Pull a cracker with the next runner who arrives. Winner wears the paper crown and reads the joke out loud; loser downs a cup of mulled wine."],["Donut on a String","Swap back for the Dunk","Hands behind your back. Eat the whole donut off the string; nothing left hanging."],["Mince Pie & Mulled Wine","Swap for Coffee & Fireball","Eat a whole mince pie, then down a cup of warm mulled wine. Warms people up outside."],["Pancake Race","Add on the lawn","Run to the cone and back with a frying pan, flipping the pancake three times on the way. Drop it, restart from that spot."],["Egg and Spoon","Swap for Long Division","Spoon in your mouth, raw egg on the spoon, hands behind your back. Cone and back. Drop it, start over."],["Sack Race","Swap for Dizzy Bat","Hop to the cone and back in a potato sack, then chug a cider at the line. Fewer face-plants on wet grass."],["Apple Bob & Cider","Backup for the pool","One bobs an apple out of a tub, hands behind back, and drops it in partner's hand; partner shotguns a cider."],["Three-Legged Race","Add on the lawn","Tie your inside ankles together, run to the cone and back carrying a full cup, then split the chug."],["Marmite Spoon","Add in the house","Eat a heaped teaspoon of Marmite, no water until it's gone, then tell the judge it was lovely."],["Gymnastics","Add after Dizzy Bat","Forward roll, cartwheel attempt, stick the landing on a mat. Judge scores out of 10; under 5, go again."],["Christmas Jumper Squeeze","Swap for the Frozen T-Shirt","Both partners get into one ugly Christmas jumper, one arm each, run to the flag and raise it together."],["Tug of War","Bonus once all teams finish","Bracket tug of war between finished teams; winner takes a time bonus."]];
 const WK={"Greggs Showdown":['food'],"Christmas Cracker Duel":['drink'],"Donut on a String":['food'],"Mince Pie & Mulled Wine":['drink','food'],"Pancake Race":['physical'],"Egg and Spoon":['physical'],"Sack Race":['drink','physical'],"Apple Bob & Cider":['drink'],"Three-Legged Race":['drink','physical'],"Marmite Spoon":['food'],"Gymnastics":['physical'],"Christmas Jumper Squeeze":['physical'],"Tug of War":['physical']};
 $('swapList').innerHTML=W.map(w=>`<details><summary><span>${esc(w[0])}<small>${esc(w[1])}</small></span>${tags(WK[w[0]]||['task'])}</summary><p>${esc(w[2])}</p></details>`).join('');
+
+const ROSTER={"Abnegation": ["Nico Hughes", "Ariadne Xenopoulos", "Ava Spotts", "Elena Hughes", "Grace Sipp", "Malachi", "Noam", "Rorke Kuttel", "Maggie Krassner", "Charlie Broadbent", "Lizzy Rueppel", "Sean Ervine", "Trenton Bricken", "Henry Pearson", "Aubrey Warley", "Ruhi Kamdar"], "Amity": ["Ayomide Soleye", "Charles Bacha", "Chloe Ventura", "Ed Bracey", "Emma Frati", "India Wilcox", "Khefri Wilcox", "Mehar Makker", "Nate Jones", "Nicolas Machado", "Sabrina Salgado", "Shaina Zafar", "Sienna Santer", "Arianna Shooshani", "Anastasia Ahani", "Josie Hughes", "Amenti"], "Candor": ["Felipe Mendez", "Ali Soufraki", "Alina", "Cassandra Galli", "Diego", "Harrison Burke", "John Pohmer", "Kristen Lewis", "Marco Hughes", "Sophie O’Reilly", "Will Sheng", "Nafsika", "Chloe Azar", "George Liatis", "Kelsey Zeng", "Maya Bluthenthal", "Dariush"], "Erudite": ["Alexander Bricken", "Bella Dunbar", "Cay O’Connor", "Emily Lennon", "Emily W", "Josh Siegel", "Kailey Dubinsky", "Zoe Metalios", "Palmer Nix", "Devan Jeffery", "Tomasz Wislicki", "Ben Rifkin", "Michael Cantor", "Noor", "Cate Delafield", "Juan Borges", "Michael Rubin"]};
+const CAPTAIN={"Erudite": "Alexander Bricken"};
+const ASSIGN={"Abnegation": {"a": {"1": ["Aubrey Warley"], "2": ["Grace Sipp", "Trenton Bricken"], "3": ["Noam", "Sean Ervine"], "4": ["Rorke Kuttel", "Nico Hughes"], "5": ["Maggie Krassner", "Henry Pearson"], "6": ["Elena Hughes", "Charlie Broadbent"], "7": ["Sean Ervine", "Ava Spotts"], "8": ["Henry Pearson", "Maggie Krassner"], "9": ["Lizzy Rueppel"], "10": ["Rorke Kuttel", "Malachi", "Ariadne Xenopoulos"], "11": ["Ruhi Kamdar"], "12": ["Malachi", "Noam"], "13": ["Ariadne Xenopoulos", "Ruhi Kamdar", "Henry Pearson", "Ava Spotts", "Grace Sipp", "Aubrey Warley", "Trenton Bricken", "Maggie Krassner"], "14": ["Charlie Broadbent", "Elena Hughes"], "15": ["Lizzy Rueppel", "Nico Hughes"]}, "legs": {"Nico Hughes": [4, 15], "Ariadne Xenopoulos": [10, 13], "Ava Spotts": [7, 13], "Elena Hughes": [6, 14], "Grace Sipp": [2, 13], "Malachi": [10, 12], "Noam": [3, 12], "Rorke Kuttel": [4, 10], "Maggie Krassner": [5, 8, 13], "Charlie Broadbent": [6, 14], "Lizzy Rueppel": [9, 15], "Sean Ervine": [3, 7], "Trenton Bricken": [2, 13], "Henry Pearson": [5, 8, 13], "Aubrey Warley": [1, 13], "Ruhi Kamdar": [11, 13]}}, "Amity": {"a": {"1": ["Nicolas Machado"], "2": ["Ed Bracey", "Khefri Wilcox"], "3": ["Sabrina Salgado", "Charles Bacha"], "4": ["Nate Jones", "Amenti"], "5": ["Ayomide Soleye", "Josie Hughes"], "6": ["Mehar Makker", "Arianna Shooshani"], "7": ["Chloe Ventura", "Anastasia Ahani"], "8": ["Nicolas Machado", "Josie Hughes"], "9": ["Arianna Shooshani"], "10": ["Sienna Santer", "Shaina Zafar", "Emma Frati"], "11": ["Mehar Makker"], "12": ["India Wilcox", "Chloe Ventura"], "13": ["Sabrina Salgado", "Shaina Zafar", "Charles Bacha", "Anastasia Ahani", "Ayomide Soleye", "Sienna Santer", "Amenti", "Nate Jones"], "14": ["Emma Frati", "Khefri Wilcox"], "15": ["India Wilcox", "Ed Bracey"]}, "legs": {"Ayomide Soleye": [5, 13], "Charles Bacha": [3, 13], "Chloe Ventura": [7, 12], "Ed Bracey": [2, 15], "Emma Frati": [10, 14], "India Wilcox": [12, 15], "Khefri Wilcox": [2, 14], "Mehar Makker": [6, 11], "Nate Jones": [4, 13], "Nicolas Machado": [1, 8], "Sabrina Salgado": [3, 13], "Shaina Zafar": [10, 13], "Sienna Santer": [10, 13], "Arianna Shooshani": [6, 9], "Anastasia Ahani": [7, 13], "Josie Hughes": [5, 8], "Amenti": [4, 13]}}, "Candor": {"a": {"1": ["Will Sheng"], "2": ["Harrison Burke", "Alina"], "3": ["Sophie O’Reilly", "Felipe Mendez"], "4": ["Diego", "Maya Bluthenthal"], "5": ["Dariush", "Nafsika"], "6": ["Ali Soufraki", "Cassandra Galli"], "7": ["Maya Bluthenthal", "Kelsey Zeng"], "8": ["Dariush", "Will Sheng"], "9": ["Marco Hughes"], "10": ["John Pohmer", "George Liatis", "Chloe Azar"], "11": ["Kristen Lewis"], "12": ["Chloe Azar", "George Liatis"], "13": ["Marco Hughes", "Diego", "John Pohmer", "Kristen Lewis", "Felipe Mendez", "Harrison Burke", "Nafsika", "Alina"], "14": ["Cassandra Galli", "Ali Soufraki"], "15": ["Kelsey Zeng", "Sophie O’Reilly"]}, "legs": {"Felipe Mendez": [3, 13], "Ali Soufraki": [6, 14], "Alina": [2, 13], "Cassandra Galli": [6, 14], "Diego": [4, 13], "Harrison Burke": [2, 13], "John Pohmer": [10, 13], "Kristen Lewis": [11, 13], "Marco Hughes": [9, 13], "Sophie O’Reilly": [3, 15], "Will Sheng": [1, 8], "Nafsika": [5, 13], "Chloe Azar": [10, 12], "George Liatis": [10, 12], "Kelsey Zeng": [7, 15], "Maya Bluthenthal": [4, 7], "Dariush": [5, 8]}}, "Erudite": {"a": {"1": ["Emily Lennon"], "2": ["Cay O’Connor", "Tomasz Wislicki"], "3": ["Michael Cantor", "Juan Borges"], "4": ["Bella Dunbar", "Josh Siegel"], "5": ["Cate Delafield", "Ben Rifkin"], "6": ["Alexander Bricken", "Zoe Metalios"], "7": ["Bella Dunbar", "Kailey Dubinsky"], "8": ["Alexander Bricken", "Zoe Metalios"], "9": ["Palmer Nix"], "10": ["Michael Rubin", "Emily W", "Juan Borges"], "11": ["Noor"], "12": ["Devan Jeffery", "Palmer Nix"], "13": ["Emily Lennon", "Ben Rifkin", "Tomasz Wislicki", "Cate Delafield", "Cay O’Connor", "Emily W", "Noor", "Michael Rubin"], "14": ["Devan Jeffery", "Josh Siegel"], "15": ["Kailey Dubinsky", "Michael Cantor"]}, "legs": {"Alexander Bricken": [6, 8], "Bella Dunbar": [4, 7], "Cay O’Connor": [2, 13], "Emily Lennon": [1, 13], "Emily W": [10, 13], "Josh Siegel": [4, 14], "Kailey Dubinsky": [7, 15], "Zoe Metalios": [6, 8], "Palmer Nix": [9, 12], "Devan Jeffery": [12, 14], "Tomasz Wislicki": [2, 13], "Ben Rifkin": [5, 13], "Michael Cantor": [3, 15], "Noor": [11, 13], "Cate Delafield": [5, 13], "Juan Borges": [3, 10], "Michael Rubin": [10, 13]}}};
+const FLAG={6:"Opt-in pair, placeholder",12:"Opt-in same-gender pair, strong swimmers, placeholder",14:"Smokers only, placeholder",15:"Opt-in, placeholder"};
+const tcol=Object.fromEntries(teams.map(t=>[t[0],t[1]]));
+const showTeam=n=>{
+  const a=ASSIGN[n];
+  document.querySelectorAll('.tp').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===n));
+  $('teamSw').style.setProperty('--c',`var(--${tcol[n]})`);
+  $('teamName').textContent=n;
+  $('teamMeta').textContent=`${ROSTER[n].length} people · Captain: ${CAPTAIN[n]||'to name'}`;
+  $('asgList').innerHTML=S.map(s=>{const w=a.a[s[0]];return `<li>${burn(s[0])}<b>${esc(s[1])}<span class="icons">${s.kinds.map(k=>`<i class="k-${k}" title="${K[k]}">${icon(k)}</i>`).join('')}</span></b><span class="who">${esc(w.join(', '))}${FLAG[s[0]]?`<br><small class="open">${FLAG[s[0]]}</small>`:''}</span></li>`}).join('');
+  $('freeList').innerHTML=ROSTER[n].map(p=>`<li><span>${esc(p)}${CAPTAIN[n]===p?' <small>captain</small>':''}</span><span class="legs">${a.legs[p].map(burn).join('')}</span></li>`).join('');
+};
+$('teamPick').innerHTML=teams.map(([n,c])=>`<button class="f tp" data-t="${n}" style="--c:var(--${c})"><i class="sw"></i>${n}<small>${ROSTER[n].length}</small></button>`).join('');
+$('teamPick').addEventListener('click',e=>{const b=e.target.closest('.tp');if(b)showTeam(b.dataset.t)});
+showTeam(teams[0][0]);
 
 const pages=[...document.querySelectorAll('.page')];
 const open=hash=>{
