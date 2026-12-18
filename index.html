@@ -303,7 +303,7 @@ footer a{color:var(--ink)}
     <div class="ph"><h2>Shopping checklist</h2><span id="got"></span></div>
     <ul class="rows chk" id="items"></ul>
   </section>
-  <p class="lede">Ticks save on this phone only. Optional extras not in the total: team bandanas and a winners' trophy, about £132.50.</p>
+  <p class="lede">Ticks are shared: everyone on the claude.ai link sees what's been bought. Optional extras not in the total: team bandanas and a winners' trophy, about £132.50.</p>
 </div>
 
 <div class="page" id="swaps">
@@ -403,10 +403,14 @@ $('drinks').innerHTML=D.map(d=>`<li><b>${esc(d[0])}</b><span>${esc(d[1])}</span>
 
 // Shopping checklist: ticks keyed by station+item so a reorder keeps them.
 const key=i=>i[0]+'|'+i[1];
-let got;try{got=new Set(JSON.parse(localStorage.getItem('nye-bought')||'[]'))}catch{got=new Set}
+// Shared state (claude.ai link): edits and ticks live in the artifact's db so everyone sees one plan.
+let DB=null,CAN=false,RO='Loading the shared plan…',got=new Set;
+const tid=k=>k.replace(/[^A-Za-z0-9]+/g,'-').slice(0,180);
+const syncTicks=()=>{document.querySelectorAll('#items input').forEach(i=>{i.checked=got.has(key(I[i.dataset.n]));i.disabled=!CAN});tally()};
 const tally=()=>{const b=I.filter(i=>got.has(key(i)));$('got').textContent=`${b.length} of ${I.length} bought · ${gbp(add(b))} of ${gbp(add(I))}`};
-$('items').innerHTML=I.map((i,n)=>`<li><label><input type="checkbox" data-n="${n}"${got.has(key(i))?' checked':''}><span>${esc(i[1])}<small>${esc(i[0])} · qty ${i[2]}</small></span><b>${gbp(i[3])}</b></label></li>`).join('');
-$('items').addEventListener('change',e=>{const k=key(I[e.target.dataset.n]);e.target.checked?got.add(k):got.delete(k);try{localStorage.setItem('nye-bought',JSON.stringify([...got]))}catch{}tally()});
+$('items').innerHTML=I.map((i,n)=>`<li><label><input type="checkbox" data-n="${n}" disabled><span>${esc(i[1])}<small>${esc(i[0])} · qty ${i[2]}</small></span><b>${gbp(i[3])}</b></label></li>`).join('');
+$('items').addEventListener('change',e=>{if(!CAN)return syncTicks();const k=key(I[e.target.dataset.n]),on=e.target.checked;on?got.add(k):got.delete(k);tally();
+  DB.doc('bought/'+tid(k)).set({k,got:on}).catch(()=>{on?got.delete(k):got.add(k);syncTicks()})});
 tally();
 // Prep shopping list, split by when to buy (matches the Dec 29 / Dec 31 prep rows).
 const FRESH=/Rich Tea|Limes|Watermelon|Magnum|Happy Meal/;
@@ -421,15 +425,16 @@ $('swapList').innerHTML=W.map(w=>`<details><summary><span>${esc(w[0])}<small>${e
 
 const ROSTER={"Abnegation": ["Nico Hughes", "Ariadne Xenopoulos", "Ava Spotts", "Elena Hughes", "Grace Sipp", "Malachi", "Noam", "Rorke Kuttel", "Maggie Krassner", "Charlie Broadbent", "Lizzy Rueppel", "Sean Ervine", "Trenton Bricken", "Henry Pearson", "Aubrey Warley", "Ruhi Kamdar"], "Amity": ["Ayomide Soleye", "Charles Bacha", "Chloe Ventura", "Ed Bracey", "Emma Frati", "India Wilcox", "Khefri Wilcox", "Mehar Makker", "Nate Jones", "Nicolas Machado", "Sabrina Salgado", "Shaina Zafar", "Sienna Santer", "Arianna Shooshani", "Anastasia Ahani", "Josie Hughes", "Amenti"], "Candor": ["Felipe Mendez", "Ali Soufraki", "Alina", "Cassandra Galli", "Diego", "Harrison Burke", "John Pohmer", "Kristen Lewis", "Marco Hughes", "Sophie O’Reilly", "Will Sheng", "Nafsika", "Chloe Azar", "George Liatis", "Kelsey Zeng", "Kailey Dubinsky", "Dariush"], "Erudite": ["Alexander Bricken", "Bella Dunbar", "Cay O’Connor", "Emily Lennon", "Emily W", "Josh Siegel", "Maya Bluthenthal", "Zoe Metalios", "Palmer Nix", "Devan Jeffery", "Tomasz Wislicki", "Ben Rifkin", "Michael Cantor", "Noor", "Cate Delafield", "Juan Borges", "Michael Rubin"]};
 const CAPTAIN={"Erudite": "Alexander Bricken"};
-const ASSIGN={"Abnegation": {"a": {"1": ["Ava Spotts"], "2": ["Sean Ervine", "Trenton Bricken"], "3": ["Maggie Krassner", "Grace Sipp"], "4": ["Henry Pearson", "Lizzy Rueppel"], "5": ["Rorke Kuttel", "Noam"], "6": ["Ariadne Xenopoulos", "Ava Spotts"], "7": ["Aubrey Warley", "Henry Pearson"], "8": ["Rorke Kuttel", "Maggie Krassner"], "9": ["Nico Hughes"], "10": ["Elena Hughes", "Malachi", "Charlie Broadbent"], "11": ["Ruhi Kamdar"], "12": ["Charlie Broadbent", "Sean Ervine"], "13": ["Elena Hughes", "Ruhi Kamdar", "Henry Pearson", "Grace Sipp", "Aubrey Warley", "Trenton Bricken", "Maggie Krassner", "Noam"], "14": ["Ariadne Xenopoulos", "Malachi"], "15": ["Lizzy Rueppel", "Nico Hughes"]}, "legs": {"Nico Hughes": [9, 15], "Ariadne Xenopoulos": [6, 14], "Ava Spotts": [1, 6], "Elena Hughes": [10, 13], "Grace Sipp": [3, 13], "Malachi": [10, 14], "Noam": [5, 13], "Rorke Kuttel": [5, 8], "Maggie Krassner": [3, 8, 13], "Charlie Broadbent": [10, 12], "Lizzy Rueppel": [4, 15], "Sean Ervine": [2, 12], "Trenton Bricken": [2, 13], "Henry Pearson": [4, 7, 13], "Aubrey Warley": [7, 13], "Ruhi Kamdar": [11, 13]}}, "Amity": {"a": {"1": ["Khefri Wilcox"], "2": ["Ed Bracey", "Charles Bacha"], "3": ["Arianna Shooshani", "Josie Hughes"], "4": ["Anastasia Ahani", "Shaina Zafar"], "5": ["Nicolas Machado", "Nate Jones"], "6": ["Chloe Ventura", "Sabrina Salgado"], "7": ["Ayomide Soleye", "Emma Frati"], "8": ["Sabrina Salgado", "Josie Hughes"], "9": ["Ed Bracey"], "10": ["Sienna Santer", "Amenti", "Emma Frati"], "11": ["Mehar Makker"], "12": ["India Wilcox", "Chloe Ventura"], "13": ["Mehar Makker", "Shaina Zafar", "Khefri Wilcox", "Arianna Shooshani", "Anastasia Ahani", "Amenti", "Nate Jones", "India Wilcox"], "14": ["Charles Bacha", "Nicolas Machado"], "15": ["Ayomide Soleye", "Sienna Santer"]}, "legs": {"Ayomide Soleye": [7, 15], "Charles Bacha": [2, 14], "Chloe Ventura": [6, 12], "Ed Bracey": [2, 9], "Emma Frati": [7, 10], "India Wilcox": [12, 13], "Khefri Wilcox": [1, 13], "Mehar Makker": [11, 13], "Nate Jones": [5, 13], "Nicolas Machado": [5, 14], "Sabrina Salgado": [6, 8], "Shaina Zafar": [4, 13], "Sienna Santer": [10, 15], "Arianna Shooshani": [3, 13], "Anastasia Ahani": [4, 13], "Josie Hughes": [3, 8], "Amenti": [10, 13]}}, "Candor": {"a": {"1": ["Kelsey Zeng"], "2": ["Sophie O’Reilly", "Chloe Azar"], "3": ["Alina", "Will Sheng"], "4": ["Diego", "Kailey Dubinsky"], "5": ["Felipe Mendez", "Marco Hughes"], "6": ["Ali Soufraki", "George Liatis"], "7": ["Dariush", "Chloe Azar"], "8": ["Felipe Mendez", "Will Sheng"], "9": ["Harrison Burke"], "10": ["John Pohmer", "Kristen Lewis", "Nafsika"], "11": ["Cassandra Galli"], "12": ["Ali Soufraki", "George Liatis"], "13": ["Marco Hughes", "Harrison Burke", "John Pohmer", "Kristen Lewis", "Kailey Dubinsky", "Kelsey Zeng", "Cassandra Galli", "Alina"], "14": ["Dariush", "Nafsika"], "15": ["Diego", "Sophie O’Reilly"]}, "legs": {"Felipe Mendez": [5, 8], "Ali Soufraki": [6, 12], "Alina": [3, 13], "Cassandra Galli": [11, 13], "Diego": [4, 15], "Harrison Burke": [9, 13], "John Pohmer": [10, 13], "Kristen Lewis": [10, 13], "Marco Hughes": [5, 13], "Sophie O’Reilly": [2, 15], "Will Sheng": [3, 8], "Nafsika": [10, 14], "Chloe Azar": [2, 7], "George Liatis": [6, 12], "Kelsey Zeng": [1, 13], "Kailey Dubinsky": [4, 13], "Dariush": [7, 14]}}, "Erudite": {"a": {"1": ["Bella Dunbar"], "2": ["Palmer Nix", "Devan Jeffery"], "3": ["Cay O’Connor", "Zoe Metalios"], "4": ["Josh Siegel", "Cate Delafield"], "5": ["Michael Cantor", "Maya Bluthenthal"], "6": ["Michael Rubin", "Tomasz Wislicki"], "7": ["Emily Lennon", "Ben Rifkin"], "8": ["Michael Rubin", "Cate Delafield"], "9": ["Michael Cantor"], "10": ["Alexander Bricken", "Emily W", "Juan Borges"], "11": ["Noor"], "12": ["Devan Jeffery", "Palmer Nix"], "13": ["Emily Lennon", "Ben Rifkin", "Zoe Metalios", "Josh Siegel", "Cay O’Connor", "Emily W", "Noor", "Juan Borges"], "14": ["Tomasz Wislicki", "Maya Bluthenthal"], "15": ["Alexander Bricken", "Bella Dunbar"]}, "legs": {"Alexander Bricken": [10, 15], "Bella Dunbar": [1, 15], "Cay O’Connor": [3, 13], "Emily Lennon": [7, 13], "Emily W": [10, 13], "Josh Siegel": [4, 13], "Maya Bluthenthal": [5, 14], "Zoe Metalios": [3, 13], "Palmer Nix": [2, 12], "Devan Jeffery": [2, 12], "Tomasz Wislicki": [6, 14], "Ben Rifkin": [7, 13], "Michael Cantor": [5, 9], "Noor": [11, 13], "Cate Delafield": [4, 8], "Juan Borges": [10, 13], "Michael Rubin": [6, 8]}}};
+const ASSIGN={"Abnegation": {"a": {"1": ["Ava Spotts"], "2": ["Sean Ervine", "Trenton Bricken"], "3": ["Maggie Krassner", "Grace Sipp"], "4": ["Henry Pearson", "Lizzy Rueppel"], "5": ["Rorke Kuttel", "Noam"], "6": ["Ariadne Xenopoulos", "Ava Spotts"], "7": ["Aubrey Warley", "Henry Pearson"], "8": ["Rorke Kuttel", "Maggie Krassner"], "9": ["Nico Hughes"], "10": ["Elena Hughes", "Malachi", "Charlie Broadbent"], "11": ["Ruhi Kamdar"], "12": ["Charlie Broadbent", "Sean Ervine"], "13": ["Elena Hughes", "Ruhi Kamdar", "Henry Pearson", "Grace Sipp", "Aubrey Warley", "Trenton Bricken", "Maggie Krassner", "Noam"], "14": ["Ariadne Xenopoulos", "Malachi"], "15": ["Lizzy Rueppel", "Nico Hughes"]}, "legs": {"Nico Hughes": [9, 15], "Ariadne Xenopoulos": [6, 14], "Ava Spotts": [1, 6], "Elena Hughes": [10, 13], "Grace Sipp": [3, 13], "Malachi": [10, 14], "Noam": [5, 13], "Rorke Kuttel": [5, 8], "Maggie Krassner": [3, 8, 13], "Charlie Broadbent": [10, 12], "Lizzy Rueppel": [4, 15], "Sean Ervine": [2, 12], "Trenton Bricken": [2, 13], "Henry Pearson": [4, 7, 13], "Aubrey Warley": [7, 13], "Ruhi Kamdar": [11, 13]}}, "Amity": {"a": {"1": ["Emma Frati"], "2": ["Ed Bracey", "Charles Bacha"], "3": ["Arianna Shooshani", "Josie Hughes"], "4": ["Anastasia Ahani", "Shaina Zafar"], "5": ["Nicolas Machado", "Nate Jones"], "6": ["Chloe Ventura", "Sabrina Salgado"], "7": ["Ayomide Soleye", "Emma Frati"], "8": ["Sabrina Salgado", "Josie Hughes"], "9": ["Ed Bracey"], "10": ["Sienna Santer", "Amenti", "Khefri Wilcox"], "11": ["Mehar Makker"], "12": ["India Wilcox", "Chloe Ventura"], "13": ["Mehar Makker", "Shaina Zafar", "Khefri Wilcox", "Arianna Shooshani", "Anastasia Ahani", "Amenti", "Nate Jones", "India Wilcox"], "14": ["Charles Bacha", "Nicolas Machado"], "15": ["Ayomide Soleye", "Sienna Santer"]}, "legs": {"Ayomide Soleye": [7, 15], "Charles Bacha": [2, 14], "Chloe Ventura": [6, 12], "Ed Bracey": [2, 9], "Emma Frati": [1, 7], "India Wilcox": [12, 13], "Khefri Wilcox": [10, 13], "Mehar Makker": [11, 13], "Nate Jones": [5, 13], "Nicolas Machado": [5, 14], "Sabrina Salgado": [6, 8], "Shaina Zafar": [4, 13], "Sienna Santer": [10, 15], "Arianna Shooshani": [3, 13], "Anastasia Ahani": [4, 13], "Josie Hughes": [3, 8], "Amenti": [10, 13]}}, "Candor": {"a": {"1": ["Kelsey Zeng"], "2": ["Sophie O’Reilly", "Chloe Azar"], "3": ["Alina", "Will Sheng"], "4": ["Diego", "Kailey Dubinsky"], "5": ["Felipe Mendez", "Marco Hughes"], "6": ["Ali Soufraki", "George Liatis"], "7": ["Dariush", "Chloe Azar"], "8": ["Felipe Mendez", "Will Sheng"], "9": ["Harrison Burke"], "10": ["John Pohmer", "Kristen Lewis", "Nafsika"], "11": ["Cassandra Galli"], "12": ["Ali Soufraki", "George Liatis"], "13": ["Marco Hughes", "Harrison Burke", "John Pohmer", "Kristen Lewis", "Kailey Dubinsky", "Kelsey Zeng", "Cassandra Galli", "Alina"], "14": ["Dariush", "Nafsika"], "15": ["Diego", "Sophie O’Reilly"]}, "legs": {"Felipe Mendez": [5, 8], "Ali Soufraki": [6, 12], "Alina": [3, 13], "Cassandra Galli": [11, 13], "Diego": [4, 15], "Harrison Burke": [9, 13], "John Pohmer": [10, 13], "Kristen Lewis": [10, 13], "Marco Hughes": [5, 13], "Sophie O’Reilly": [2, 15], "Will Sheng": [3, 8], "Nafsika": [10, 14], "Chloe Azar": [2, 7], "George Liatis": [6, 12], "Kelsey Zeng": [1, 13], "Kailey Dubinsky": [4, 13], "Dariush": [7, 14]}}, "Erudite": {"a": {"1": ["Bella Dunbar"], "2": ["Palmer Nix", "Devan Jeffery"], "3": ["Cay O’Connor", "Zoe Metalios"], "4": ["Josh Siegel", "Cate Delafield"], "5": ["Michael Cantor", "Maya Bluthenthal"], "6": ["Michael Rubin", "Tomasz Wislicki"], "7": ["Emily Lennon", "Ben Rifkin"], "8": ["Michael Rubin", "Cate Delafield"], "9": ["Michael Cantor"], "10": ["Alexander Bricken", "Emily W", "Juan Borges"], "11": ["Noor"], "12": ["Devan Jeffery", "Palmer Nix"], "13": ["Emily Lennon", "Ben Rifkin", "Zoe Metalios", "Josh Siegel", "Cay O’Connor", "Emily W", "Noor", "Juan Borges"], "14": ["Tomasz Wislicki", "Maya Bluthenthal"], "15": ["Alexander Bricken", "Bella Dunbar"]}, "legs": {"Alexander Bricken": [10, 15], "Bella Dunbar": [1, 15], "Cay O’Connor": [3, 13], "Emily Lennon": [7, 13], "Emily W": [10, 13], "Josh Siegel": [4, 13], "Maya Bluthenthal": [5, 14], "Zoe Metalios": [3, 13], "Palmer Nix": [2, 12], "Devan Jeffery": [2, 12], "Tomasz Wislicki": [6, 14], "Ben Rifkin": [7, 13], "Michael Cantor": [5, 9], "Noor": [11, 13], "Cate Delafield": [4, 8], "Juan Borges": [10, 13], "Michael Rubin": [6, 8]}}};
 const FLAG={12:"Opt-in same-gender pair, strong swimmers, placeholder",14:"Smokers only, placeholder",15:"Opt-in, placeholder"};
 const tcol=Object.fromEntries(teams.map(t=>[t[0],t[1]]));
-// Editable plan: starts from the draft, edits are kept in this browser only.
-// saved edits belong to one published draft, so a new draft starts fresh
+// Editable plan: the published draft, overridden per team by the shared db docs plan/<team>.
 const KEY='nye-plan-'+[...JSON.stringify(ASSIGN)].reduce((h,c)=>h*31+c.charCodeAt(0)|0,0),DRINKS=new Set(S.filter(s=>s[7]).map(s=>s[0])),SN=Object.fromEntries(S.map(s=>[s[0],s]));
 const fresh=n=>Object.fromEntries(S.map(s=>[s[0],[...ASSIGN[n].a[s[0]]]]));
-let PLAN={};try{PLAN=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(PLAN))}catch(e){}};
+let PLAN={},LOCAL={};try{LOCAL=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const q={};// one write at a time per team doc
+const save=(t=team)=>{if(!DB||!CAN||!t)return Promise.resolve(false);const body={a:JSON.parse(JSON.stringify(PLAN[t]))};
+  return q[t]=(q[t]||Promise.resolve()).then(()=>DB.doc('plan/'+t).set(body)).then(()=>true,e=>{RO='Not saved: '+(e&&e.code==='invalid_argument'?'you can view this plan but not edit it.':'try again.');if(e&&e.code==='invalid_argument')CAN=false;redraw();return false})};
 let team=null,sel=null,drag=null;
 const plan=()=>PLAN[team]||(PLAN[team]=fresh(team));
 const legsOf=p=>S.map(s=>s[0]).filter(n=>plan()[n].includes(p));
@@ -447,7 +452,7 @@ const render=()=>{crews();
   $('freeList').innerHTML=ppl.map(p=>{const L=legsOf(p),w=issues(p);return `<li><div class="pr">${chip(p,0)}${CAPTAIN[team]===p?'<small>captain</small>':''}<span class="cnt${w.length?' bad':''}" title="${L.length} stations">${L.length}</span></div><ul class="sub">${L.length?L.map(n=>`<li>${burn(n)}${esc(SN[n][1])}</li>`).join(''):'<li class="none">No stations yet</li>'}</ul>${w.length?`<p class="warn">${w.join(', ')}</p>`:''}</li>`}).join('');
   const filled=S.reduce((a,s)=>a+Math.min(st[s[0]].length,s[2]),0),need=S.reduce((a,s)=>a+s[2],0),bad=ppl.filter(p=>issues(p).length).length;
   $('peopleMeta').textContent=bad?`${bad} ${bad>1?'need':'needs'} a fix`:'Everyone OK';
-  $('hint').textContent=sel?`Moving ${sel.p}: tap a station, or tap a name to swap`:`${filled} of ${need} spots filled. Drag a name onto a station, or tap a name and then a station.`;
+  $('hint').textContent=!CAN?RO:sel?`Moving ${sel.p}: tap a station, or tap a name to swap`:`${filled} of ${need} spots filled. Drag a name onto a station, or tap a name and then a station.`;
 };
 const allTeams=()=>{
   const tot=teams.reduce((a,t)=>a+ROSTER[t[0]].length,0);
@@ -466,7 +471,7 @@ const showTeam=n=>{
 };
 // Move p (from station `from`, 0 = roster) to station `to`; dropping on `over` swaps the two
 const place=(p,from,to,over)=>{
-  const st=plan();
+  if(!CAN)return;const st=plan();
   if(from===to&&!over)return;
   if(over&&over!==p&&st[to].includes(over)){
     if(from&&st[from].includes(over)&&from!==to)return;
@@ -479,7 +484,7 @@ const place=(p,from,to,over)=>{
   }
   save();
 };
-const unplace=(p,s)=>{const w=plan()[s],i=w.indexOf(p);if(i>-1){w.splice(i,1);save()}};
+const unplace=(p,s)=>{if(!CAN)return;const w=plan()[s],i=w.indexOf(p);if(i>-1){w.splice(i,1);save()}};
 const tp=$('teams');
 tp.addEventListener('click',e=>{
   const x=e.target.closest('.x'),c=e.target.closest('.chip'),row=e.target.closest('.asg>li');
@@ -501,12 +506,31 @@ tp.addEventListener('drop',e=>{const z=drag&&zone(e);if(!z)return;e.preventDefau
   else if(drag.from)unplace(drag.p,drag.from);
   drag=null;sel=null;render()});
 let armed=0;
-$('reset').addEventListener('click',e=>{
+$('reset').addEventListener('click',e=>{if(!CAN)return;
   if(Date.now()-armed>3000){armed=Date.now();e.target.textContent='Tap again to reset';setTimeout(()=>e.target.textContent='Reset team',3000);return}
-  delete PLAN[team];save();armed=0;e.target.textContent='Reset team';sel=null;render()});
+  delete PLAN[team];DB.doc('plan/'+team).delete().catch(()=>{});armed=0;e.target.textContent='Reset team';sel=null;render()});
 $('teamPick').innerHTML=`<button class="f tp" data-t="" style="--c:var(--ink)">All teams<small>${teams.reduce((a,t)=>a+ROSTER[t[0]].length,0)}</small></button>`+teams.map(([n,c])=>`<button class="f tp" data-t="${n}" style="--c:var(--${c})"><i class="sw"></i>${n}<small>${ROSTER[n].length}</small></button>`).join('');
 $('teamPick').addEventListener('click',e=>{const b=e.target.closest('.tp');if(b)showTeam(b.dataset.t)});
 showTeam('');
+const redraw=()=>{team?render():(crews(),allTeams());syncTicks()};
+(async()=>{
+  let db=null;try{db=await window.claude?.use?.('db')}catch(e){}
+  if(!db){RO='View only. Open the claude.ai link, signed in, to see live changes.';return redraw()}
+  let w=null;try{const u=await window.claude.use('user');w=u?await u.can('data.write'):null}catch(e){}
+  DB=db;CAN=w!==false;RO=CAN?'':'View only: ask the organiser to make you an Editor to change the plan.';
+  const slow=setTimeout(()=>{if(!CAN)return;RO='Can\'t reach the shared plan yet. Showing the last published version.';CAN=false;redraw()},10000);
+  let moved=false;
+  db.collection('plan').onSnapshot(s=>{
+    if(!s.metadata.fromCache){clearTimeout(slow);if(w!==false&&!CAN&&RO.startsWith('Can')){CAN=true;RO=''}}
+    const next={};for(const d of s.docs){const v=d.data();if(v&&v.a&&ROSTER[d.id]){next[d.id]=Object.fromEntries(S.map(x=>[x[0],Array.isArray(v.a[x[0]])?v.a[x[0]].filter(p=>typeof p==='string'):[]]))}}
+    PLAN=next;
+    // one-time: push edits someone made on this device before edits were shared
+    if(!s.metadata.fromCache&&!moved&&CAN){moved=true;const todo=Object.keys(LOCAL).filter(t=>ROSTER[t]&&!next[t]&&JSON.stringify(LOCAL[t])!==JSON.stringify(fresh(t)));
+      todo.forEach(t=>PLAN[t]=LOCAL[t]);Promise.all(todo.map(t=>save(t))).then(r=>{if(r.every(Boolean))try{localStorage.removeItem(KEY)}catch(e){}})}
+    sel=null;redraw()},()=>{RO='Live updates stopped. Reload to reconnect.';CAN=false;redraw()});
+  db.collection('bought').onSnapshot(s=>{got=new Set(s.docs.map(d=>d.data()).filter(v=>v&&v.got&&typeof v.k==='string').map(v=>v.k));syncTicks()},()=>{});
+  redraw();
+})();
 
 // Schematic course. Markers follow S in relay order.
 const stops=[
