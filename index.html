@@ -170,7 +170,14 @@ details[open]>summary::before{transform:translateY(-2px) rotate(45deg)}
 .kv b{font-weight:500}
 .kv span{color:var(--ink-2)}
 .ph.k svg{color:var(--k)}
-.buy summary{padding:0 12px;font-weight:500;background:var(--head)}
+.chk label{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+.chk small,.shop small{display:block;color:var(--ink-3);font-size:13px}
+.chk b{font-weight:500;font-variant-numeric:tabular-nums}
+.chk li:has(input:checked) span,.chk li:has(input:checked) b{color:var(--ink-3);text-decoration:line-through}
+.shop{margin-top:16px}.shop h3{font-size:13px;font-weight:500;color:var(--ink-3);padding:12px 12px 4px}
+.shop ul{list-style:none;margin:0;padding:0 12px 8px}.shop li{padding:4px 0}
+.shop textarea{display:block;width:calc(100% - 24px);margin:4px 12px 12px;font:16px/1.5 var(--mono);color:var(--ink);background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:8px}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:8px 12px;border-top:1px solid var(--line);vertical-align:top}
 th{color:var(--ink-3);font-weight:500}
@@ -274,6 +281,11 @@ footer a{color:var(--ink)}
     <ol class="rows prep" id="prepList"></ol>
   </section>
   <p class="lede">Who owns each job gets filled in on the planning sheet.</p>
+  <section class="pane shop">
+    <div class="ph"><h2>Shopping list</h2><button class="f" id="copyShop" type="button">Copy list</button></div>
+    <div id="shopList"></div>
+    <textarea id="shopText" readonly rows="10" aria-label="Shopping list to copy"></textarea>
+  </section>
 </div>
 
 <div class="page" id="budget">
@@ -287,10 +299,11 @@ footer a{color:var(--ink)}
       <ul class="rows kv" id="drinks"></ul>
     </section>
   </div>
-  <details class="pane buy">
-    <summary>Every item we're buying</summary>
-    <table class="stack"><thead><tr><th>Station</th><th>Item</th><th class="r">Qty</th><th class="r">Total</th></tr></thead><tbody id="items"></tbody></table>
-  </details>
+  <section class="pane buy">
+    <div class="ph"><h2>Shopping checklist</h2><span id="got"></span></div>
+    <ul class="rows chk" id="items"></ul>
+  </section>
+  <p class="lede">Ticks save on this phone only. Optional extras not in the total: team bandanas and a winners' trophy, about £132.50.</p>
 </div>
 
 <div class="page" id="swaps">
@@ -388,7 +401,19 @@ $('sum').innerHTML=B.map(b=>`<li><span>${esc(b[0])}</span>${burn(gbp(b[1]))}</li
 const D=[["Lager, 440ml cans","33 (Boob Luge & Beer Dive 10, Watermelon 9, Flip Cup 9, Dizzy Bat 5)"],["Smirnoff Ice","7 (4 hidden + 3 spares)"],["Fireball","1 bottle, kept in the freezer"],["Tequila","1 bottle (4 shots)"],["Coffee","4 espresso shots, or a 1L cold brew"],["Tea","1 big pot with milk, for the Dunk"]];
 $('drinks').innerHTML=D.map(d=>`<li><b>${esc(d[0])}</b><span>${esc(d[1])}</span></li>`).join('');
 
-$('items').innerHTML=I.map(i=>`<tr><td>${esc(i[0])}</td><td>${esc(i[1])}</td><td class="r">${i[2]}</td><td class="r">${gbp(i[3])}</td></tr>`).join('')+'<tr><td></td><td>Optional: team bandanas (one each) and a winners\' trophy</td><td class="r"></td><td class="r">£132.50</td></tr>';
+// Shopping checklist: ticks keyed by station+item so a reorder keeps them.
+const key=i=>i[0]+'|'+i[1];
+let got;try{got=new Set(JSON.parse(localStorage.getItem('nye-bought')||'[]'))}catch{got=new Set}
+const tally=()=>{const b=I.filter(i=>got.has(key(i)));$('got').textContent=`${b.length} of ${I.length} bought · ${gbp(add(b))} of ${gbp(add(I))}`};
+$('items').innerHTML=I.map((i,n)=>`<li><label><input type="checkbox" data-n="${n}"${got.has(key(i))?' checked':''}><span>${esc(i[1])}<small>${esc(i[0])} · qty ${i[2]}</small></span><b>${gbp(i[3])}</b></label></li>`).join('');
+$('items').addEventListener('change',e=>{const k=key(I[e.target.dataset.n]);e.target.checked?got.add(k):got.delete(k);try{localStorage.setItem('nye-bought',JSON.stringify([...got]))}catch{}tally()});
+tally();
+// Prep shopping list, split by when to buy (matches the Dec 29 / Dec 31 prep rows).
+const FRESH=/Rich Tea|Limes|Watermelon|Magnum|Happy Meal/;
+const when=[["Dec 29: non-perishables",I.filter(i=>!FRESH.test(i[1]))],["Dec 31 morning: fresh",I.filter(i=>FRESH.test(i[1]))],["Drinks to set aside (from what we have)",D.map(d=>[0,d[0],d[1]])]];
+$('shopList').innerHTML=when.map(([h,l])=>`<h3>${esc(h)}</h3><ul>${l.map(i=>`<li>${esc(i[1])} <small>${typeof i[2]==='number'?'qty '+i[2]+' · '+gbp(i[3]):esc(i[2])}</small></li>`).join('')}</ul>`).join('');
+$('shopText').value=when.map(([h,l])=>h+'\n'+l.map(i=>'- '+i[1]+(typeof i[2]==='number'?` x${i[2]} (${gbp(i[3])})`:` (${i[2]})`)).join('\n')).join('\n\n')+`\n\nTotal: ${gbp(add(I))}`;
+$('copyShop').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('shopText').value);e.target.textContent='Copied'}catch{$('shopText').select();e.target.textContent='Selected, press copy'}setTimeout(()=>e.target.textContent='Copy list',2000)});
 
 const W=[["Greggs Showdown","Swap for Happy Meal Showdown","Same rules; the meal is a Greggs sausage roll, a bag of crisps and a Fruit Shoot. Cheaper and easier to buy ahead on NYE."],["Christmas Cracker Duel","Add next to the Showdown","Pull a cracker with the next runner who arrives. Winner wears the paper crown and reads the joke out loud; loser downs a cup of mulled wine."],["Donut on a String","Swap back for the Dunk","Hands behind your back. Eat the whole donut off the string; nothing left hanging."],["Mince Pie & Mulled Wine","Swap for Coffee & Fireball","Eat a whole mince pie, then down a cup of warm mulled wine. Warms people up outside."],["Pancake Race","Add on the lawn","Run to the cone and back with a frying pan, flipping the pancake three times on the way. Drop it, restart from that spot."],["Egg and Spoon","Swap for Long Division","Spoon in your mouth, raw egg on the spoon, hands behind your back. Cone and back. Drop it, start over."],["Sack Race","Swap for Dizzy Bat","Hop to the cone and back in a potato sack, then chug a cider at the line. Fewer face-plants on wet grass."],["Apple Bob & Cider","Backup for the pool","One bobs an apple out of a tub, hands behind back, and drops it in partner's hand; partner shotguns a cider."],["Three-Legged Race","Add on the lawn","Tie your inside ankles together, run to the cone and back carrying a full cup, then split the chug."],["Marmite Spoon","Add in the house","Eat a heaped teaspoon of Marmite, no water until it's gone, then tell the judge it was lovely."],["Gymnastics","Add after Dizzy Bat","Forward roll, cartwheel attempt, stick the landing on a mat. Judge scores out of 10; under 5, go again."],["Christmas Jumper Squeeze","Swap for the Frozen T-Shirt","Both partners get into one ugly Christmas jumper, one arm each, run to the flag and raise it together."],["Tug of War","Bonus once all teams finish","Bracket tug of war between finished teams; winner takes a time bonus."]];
 const WK={"Greggs Showdown":['food'],"Christmas Cracker Duel":['drink'],"Donut on a String":['food'],"Mince Pie & Mulled Wine":['drink','food'],"Pancake Race":['physical'],"Egg and Spoon":['physical'],"Sack Race":['drink','physical'],"Apple Bob & Cider":['drink'],"Three-Legged Race":['drink','physical'],"Marmite Spoon":['food'],"Gymnastics":['physical'],"Christmas Jumper Squeeze":['physical'],"Tug of War":['physical']};
