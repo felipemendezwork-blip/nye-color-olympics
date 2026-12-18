@@ -119,10 +119,12 @@ nav a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
 .people small,.who small{color:var(--ink-3)}.legs{display:flex;gap:4px}
 .mapwrap{background:#0b0b0c;padding:8px}
 #mapSvg{display:block;width:100%;max-width:640px;margin:0 auto;height:auto;font-family:var(--font)}
-#mapSvg .lbl{fill:#fff;font-size:13px;font-weight:500;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3px}
-#mapSvg .sub{fill:rgba(255,255,255,.8);font-size:12px;font-weight:400}
-#mapSvg .mk text{fill:#fff;font:500 12px var(--mono)}
-#mapSvg a:focus-visible rect{stroke:#fff;stroke-width:2}
+#mapSvg{stroke:none;text-anchor:middle;stroke-linejoin:round;stroke-linecap:round;max-width:550px}
+#mapSvg{border-radius:4px;font-family:Georgia,serif}
+#mapSvg text{fill:#f7e8c6;font-size:13px;font-weight:600;paint-order:stroke;stroke:#0c271ea0;stroke-width:2px}
+#mapSvg .num{font-size:12px;font-family:system-ui;fill:#11241d;stroke:none;font-weight:700}
+#mapSvg .mk:is(:hover,:focus-visible) circle:nth-of-type(2){stroke:#fff7cd;stroke-width:3px}
+
 .filters{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0}
 .f{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--raised);font-weight:500;color:var(--k,var(--ink));transition:background-color .15s var(--ease)}
 .f small{font:400 12px/1 var(--mono);color:var(--ink-2)}
@@ -294,10 +296,10 @@ footer a{color:var(--ink)}
 
 <div class="page" id="map">
   <section class="pane">
-    <div class="ph"><h2>The course on the estate</h2><span>Mock-up, not to scale</span></div>
-    <div class="mapwrap"><svg id="mapSvg" viewBox="0 0 400 600" role="img" aria-label="Map of the course: start on the terrace, kitchen, out across the back field, back to the terrace and dining room, round the front lawn, the pool, then the finish by the barbecue lawn"></svg></div>
+    <div class="ph"><h2>The Estate Relay</h2><span>Not to scale</span></div>
+    <p class="lede" style="padding:10px 16px;margin:0">After Fireball, run from the terrace to the kitchen and tap in the tea dunk pair.</p><div class="mapwrap"><svg id="mapSvg" viewBox="0 0 400 590" role="group" aria-label="Map of the course: start on the terrace, kitchen, out across the back field, back to the terrace and dining room, round the front lawn, the pool, then the finish by the barbecue lawn"></svg></div>
   </section>
-  <p class="lede">Tap a number for its rules. The kitchen and ballroom are there if we need to move anything indoors.</p>
+  <p class="lede">Tap any station for its rules.</p>
 </div>
 </main>
 <footer>
@@ -319,7 +321,7 @@ footer a{color:var(--ink)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const S=[
-[1,"Coffee & Fireball",1,"Start line (terrace)","House","Take a shot of coffee, then a shot of Fireball. Glass down, tag the next leg.","Fireball straight from the freezer, 25ml singles. Cold brew poured ahead for each team.",1,""],
+[1,"Coffee & Fireball",1,"Start line (terrace)","House","Take a shot of coffee, then a shot of Fireball. Put the glass down, run from the terrace to the kitchen and tap in the pair at station 2.","Fireball straight from the freezer, 25ml singles. Cold brew poured ahead for each team.",1,""],
 [2,"The Great British Dunk",2,"House: kitchen","House","Both of you dunk a Rich Tea in a hot cuppa for a full 5-second count, then get it into your mouth in one piece. It breaks, new biscuit.","Big pot brewed before the start; hot, not scalding. Top up the water every couple of teams.",0,""],
 [3,"Saltine Crackers",2,"House: kitchen","House","Both partners eat 6 saltine crackers each, 12 in total. As soon as you've both swallowed the last one, move on.","Count out 12 crackers per pair before the start, plus spares.",0,""],
 [4,"Magnum Ice Cream",2,"Across the field","The field","Both of you eat a whole Magnum as fast as you can. Both last bites swallowed, tag the next leg.","Magnums stay in the freezer until the baton leaves the house, then out to the field in a cool box.",0,""],
@@ -474,27 +476,82 @@ $('teamPick').innerHTML=`<button class="f tp" data-t="" style="--c:var(--ink)">A
 $('teamPick').addEventListener('click',e=>{const b=e.target.closest('.tp');if(b)showTeam(b.dataset.t)});
 showTeam('');
 
-// Map: a top-down sketch, north up. Station spots follow each station's place in its notes.
-const POS={1:[205,236],2:[150,292],3:[176,312],4:[110,150],5:[200,96],6:[292,150],7:[292,236],8:[308,318],9:[190,452],10:[248,418],11:[262,486],12:[74,412],13:[46,282],14:[98,282],15:[72,334]};
-const kc=s=>`var(--${s.kinds.find(k=>k!=='task')||'task'})`;
-const trees=[[18,22,26],[60,12,20],[340,16,24],[382,40,22],[16,200,18],[388,190,20],[150,8,16],[262,10,18]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#24502c"/><circle cx="${x-r/3}" cy="${y-r/3}" r="${r*.55}" fill="#2f6538"/>`).join('');
-const stripes=[0,1,2,3,4,5,6,7].map(i=>`<rect x="0" y="${i*29}" width="400" height="14.5" fill="#478a4e"/>`).join('');
-const route=S.map(s=>POS[s[0]].join(',')).join(' ');
+// Schematic course. Markers follow S in relay order.
+const stops=[
+ [239,185,'Fireball','M12 2C14 9 5 8 5 15a7 7 0 0 0 14 0q0-4-3-7l-1 4Q16 6 12 2ZM10 21q-3-4 2-7 5 5 2 7'],
+ [239,320,'Tea dunk','M3 7h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 8h2a3 3 0 0 1 0 6h-2M3 21h15M7 4V2m5 2V2'],
+ [128,320,'Saltines','M4 4h16v16H4ZM8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1'],
+ [128,72,'Magnum','M6 16V8a6 6 0 0 1 12 0v8ZM10 16v4a2 2 0 0 0 4 0v-4M10 7v5'],
+ [239,72,'Wellie wang','M5 3h9v10l5 2q2 1 2 5H5ZM5 7h9M5 17h15'],
+ [345,72,'Tequila','M5 4h14l-3 17H8ZM7 11h10M8 18h8'],
+ [345,185,'Watermelon','M2 8h20A10 10 0 0 1 2 8ZM5 8a7 7 0 0 0 14 0M9 11h.1M15 11h.1M12 12h.1'],
+ [345,320,'Division','M4 12h16M11 6a1 1 0 1 0 2 0 1 1 0 1 0-2 0M11 18a1 1 0 1 0 2 0 1 1 0 1 0-2 0'],
+ [345,508,'Happy Meal','M3 10a9 7 0 0 1 18 0ZM3 14h18M3 17h18q0 4-4 4H7q-4 0-4-4'],
+ [247,508,'Flip cup','M8 9h12l-2 12h-8ZM8 12h11M3 12Q1 1 16 4l-3-3M16 4l-4 3'],
+ [151,508,'Dizzy bat','M4 19l5-6 8-10q4-2 5 3L11 15l-6 5M2 18l4 4M4 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0'],
+ [52,508,'Beer dive','M3 16q3-3 6 0t6 0t6 0M3 21q3-3 6 0t6 0t6 0M5 14V5q0-4 4-2M14 14V5q0-4 4-2M5 7h9M5 11h9'],
+ [52,390,'Formation','M3 6l5 5 4-8 4 8 5-5-2 11H5ZM6 21h12'],
+ [52,294,'Rolling','M2 14h20v5H2ZM7 14v5M21 10q1-4-4-4t-4-4M17 10h-3q-4 0-4-3'],
+ [52,197,'Frozen tee','M8 3q4 7 8 0l6 4-3 5-3-2v11H8V10l-3 2-3-5Z']
+];
+const pos=[[218,233],[195,317],[138,294],[105,148],[200,88],[295,147],[306,233],[305,309],[190,445],[251,412],[261,486],[73,414],[34,278],[86,277],[66,334]];
+const paths=[
+'M218 233 C210 261 173 253 184 289 L195 317',
+'M195 317 Q157 329 138 294',
+'M138 294 C119 247 90 209 105 148',
+'M105 148 Q129 91 200 88',
+'M200 88 Q268 85 295 147',
+'M295 147 Q316 187 306 233',
+'M306 233 C334 257 334 290 305 309',
+'M305 309 C303 343 225 317 225 357 S177 394 190 445',
+'M190 445 Q207 407 251 412',
+'M251 412 Q297 438 261 486',
+'M261 486 C192 521 140 419 73 414',
+'M73 414 C-9 414 11 318 34 278',
+'M34 278 Q64 299 86 277',
+'M86 277 Q105 322 66 334'];
+const caption=(x,y,t)=>`<text x="${x}" y="${y}">${t}</text>`;
+const grove=[[4,17,32],[46,13,23],[78,0,17],[15,62,22],[335,4,26],[382,23,34],[395,76,22],[17,204,19],[35,183,13],[387,185,25],[365,206,14],[376,359,22],[394,329,16],[371,505,26],[390,471,18],[340,532,15],[8,521,31],[45,547,20],[87,568,17],[6,578,25],[389,585,32]];
 $('mapSvg').innerHTML=`
-<rect width="400" height="600" fill="#0b0b0c"/>
-<rect x="0" y="0" width="400" height="230" fill="#3f7f46"/>${stripes}${trees}
-<text class="lbl" x="200" y="46" text-anchor="middle">The field</text><text class="lbl sub" x="200" y="62" text-anchor="middle">the big back lawn</text>
-<rect x="104" y="226" width="236" height="22" fill="#9c927e"/><text class="lbl sub" x="120" y="242">Terrace</text>
-<rect x="110" y="248" width="230" height="104" rx="2" fill="#7c7465"/><rect x="118" y="256" width="214" height="88" fill="#8a8170"/>
-<text class="lbl" x="225" y="296" text-anchor="middle">House</text><text class="lbl sub" x="150" y="276" text-anchor="middle">Kitchen</text><text class="lbl sub" x="308" y="296" text-anchor="middle">Dining</text>
-<rect x="18" y="256" width="92" height="96" rx="6" fill="#3a7442"/><text class="lbl sub" x="64" y="372" text-anchor="middle">BBQ lawn</text>
-<rect x="30" y="384" width="80" height="62" rx="4" fill="#9c927e"/><rect x="40" y="394" width="60" height="38" rx="3" fill="#3d8fb8"/><text class="lbl sub" x="70" y="466" text-anchor="middle">Pool</text>
-<path d="M225 352 V372" stroke="#8c826f" stroke-width="22"/><circle cx="225" cy="452" r="92" fill="#8c826f"/><circle cx="225" cy="452" r="70" fill="#3f7f46"/>
-<text class="lbl sub" x="225" y="560" text-anchor="middle">Front lawn and drive</text>
-<polyline points="${route}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 5" stroke-linejoin="round" opacity=".85"/>
-<g transform="translate(60,318)"><rect width="24" height="10" fill="#fff"/><path d="M0 0h6v5H0zM12 0h6v5h-6zM6 5h6v5H6zM18 5h6v5h-6z" fill="#121214"/><text class="lbl sub" x="32" y="9">Finish</text></g>
-${S.map(s=>{const[x,y]=POS[s[0]];return `<a href="#s${s[0]}" class="mk" aria-label="Station ${s[0]}, ${esc(s[1])}"><circle cx="${x}" cy="${y}" r="18" fill="transparent"/><rect x="${x-13}" y="${y-11}" width="26" height="22" rx="5" fill="#000" stroke="${kc(s)}" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle">${s[0]}</text><title>${esc(s[1])}</title></a>`}).join('')}`;
-
+<defs>
+<pattern id="mown" width="60" height="32" patternUnits="userSpaceOnUse"><rect width="60" height="16" fill="white" opacity=".025"/></pattern>
+<filter id="lift" x="-50%" y="-50%" width="200%" height="210%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#133649" flood-opacity=".25"/></filter>
+</defs>
+<rect width="400" height="590" fill="#122f28"/>
+<rect width="400" height="230" fill="#1e4033"/>
+<rect width="400" height="230" fill="url(#mown)"/>
+${grove.map(([x,y,r])=>`<g transform="translate(${x} ${y}) scale(${r/25})"><circle cy="4" r="25" fill="#041a17" opacity=".3"/><circle r="24" fill="#112b24"/><circle r="21" fill="#254633" stroke="#9f985a" stroke-width=".7" stroke-dasharray="2 3"/>${Array.from({length:13},(_,j)=>`<path transform="rotate(${j*360/13})" d="M0 0Q-3 8 0 18M0 14l4-5" stroke="#738358" opacity=".65" fill="none"/>`).join('')}</g>`).join('')}
+<path d="M225 343V375" stroke="#695940" stroke-width="22"/>
+<circle cx="225" cy="452" r="93" fill="#695940" stroke="#ab915b"/>
+<circle cx="225" cy="452" r="70" fill="#284632" stroke="#997648"/>
+<circle cx="225" cy="452" r="70" fill="url(#mown)"/>
+<rect x="14" y="250" width="100" height="105" rx="8" fill="#284633"/>
+<rect x="104" y="221" width="236" height="31" rx="4" fill="#594636" stroke="#c19d65"/>
+<rect x="110" y="248" width="230" height="104" rx="4" fill="#40352e" stroke="#c5a871" stroke-width="3" filter="url(#lift)"/>
+<path d="M106 248h23M180 248h35M309 248h24M213 352h24" stroke="#40352e" stroke-width="5"/>
+<path d="M223 249V310M263 249V310" stroke="#90714b" stroke-width="3"/>
+<rect x="30" y="384" width="80" height="62" rx="6" fill="#795d42" stroke="#d4ae6d"/>
+<rect x="38" y="392" width="64" height="46" rx="4" fill="#1a5055" stroke="#83a197"/>
+<path d="M43 399v31m5-31v31m52-27h-7v23h7" stroke="#86b3a9" fill="none"/>
+${[7,3.6].map((w,k)=>paths.map((d,i)=>`<path d="${d}" fill="none" stroke="${k?i?'#ebc574':'#ff915c':'#10241c'}" stroke-width="${w+(i?0:2)}"/>`).join('')).join('')}
+${paths.map((_,i)=>`<path id="dir${i}" d="M-3 -4L1 0 -3 4" fill="none" stroke="${i?"#71522b":"#a83e24"}" stroke-width="6"/><path id="tip${i}" d="M-3 -4L1 0 -3 4" fill="none" stroke="#fff2c4" stroke-width="2"/>`).join('')}
+<g fill="none" stroke="#d9b775"><rect x="5" y="5" width="390" height="580"/><rect x="8" y="8" width="384" height="574" stroke-width=".5"/>
+<path d="M123 33h49l8-4m40 0 8 4h49M188 23l7 5 5-11 5 11 7-5-3 11h-18ZM191 37h18" stroke-width="1.7"/>
+<path d="M122 33l5-3v6zM278 33l-5-3v6z" fill="#d9b775"/></g>
+${caption(200,54,'Back field')}${caption(55,157,'Magnum')}${caption(200,126,'Wellie wang')}${caption(310,105,'Tequila')}
+${caption(157,239,'Terrace')}${caption(218,200,'Start')}${caption(163,344,'Kitchen')}${caption(291,269,'Dining')}
+${caption(59,241,'BBQ lawn')}${caption(67,373,'Finish')}${caption(70,464,'Pool')}${caption(225,569,'Front lawn & drive')}
+${stops.map(([, ,name,d],i)=>`<a class="mk" href="#s${i+1}" aria-label="Station ${i+1}, ${esc(S[i][1])}" transform="translate(${pos[i]})">
+<title>${esc(S[i][1])}</title><circle r="24" fill="transparent"/>
+<circle r="18" fill="${i===0||i===14?'#802635':'#0c2020'}" filter="url(#lift)" stroke="#e4bf79" stroke-width="2"/>
+<path d="${d}" transform="translate(-12 -12)" stroke="${i===0?'#ffe99c':'#fce4ab'}" stroke-width="2" fill="none"/>
+<circle cx="-15" cy="-14" r="10.5" fill="${i===0?'#f8d789':'#f8d789'}" stroke="#15251d" stroke-width="1.5"/>
+<text x="-15" y="-10" class="num">${i+1}</text></a>`).join('')}`;
+const lines=$('mapSvg').querySelectorAll(':scope > path[stroke="#10241c"][stroke-width="7"],:scope > path[stroke="#10241c"][stroke-width="9"]');
+lines.forEach((line,i)=>{
+ const t=line.getTotalLength()*(i===7?.42:i===2?.63:.5),p=line.getPointAtLength(t),q=line.getPointAtLength(t+1);
+ for(const id of ['dir','tip']) $(id+i).setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI})`);
+});
 const pages=[...document.querySelectorAll('.page')];
 const open=hash=>{
   const st=/^#s\d+$/.test(hash)&&S.some(s=>'#s'+s[0]===hash);
